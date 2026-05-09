@@ -1,0 +1,2021 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#B71C1C">
+<title>রক্তসেবা BD — রক্তদাতা ডাটাবেজ বাংলাদেশ</title>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@300;400;500;600;700&family=Tiro+Bangla&display=swap" rel="stylesheet">
+<!-- Firebase SDK -->
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+<style>
+:root{
+  --r:#B71C1C;--r2:#D32F2F;--r3:#EF5350;--r4:#FF8A80;
+  --dark:#0D0D0D;--dark2:#161616;--dark3:#222;--dark4:#2A2A2A;
+  --gold:#F5C518;--goldl:#FDD835;
+  --white:#fff;--muted:#888;--border:rgba(255,255,255,0.08);
+  --card:#1C1C1C;--success:#2E7D32;--warn:#E65100;
+  --sh:0 8px 32px rgba(183,28,28,0.25);
+  --radius:14px;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{font-family:'Hind Siliguri',sans-serif;background:var(--dark);color:var(--white);min-height:100vh}
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-track{background:var(--dark2)}
+::-webkit-scrollbar-thumb{background:var(--r);border-radius:3px}
+
+/* SCREENS */
+.screen{display:none!important}
+.screen.on{display:block!important}
+#authScreen.on{display:flex!important}
+#splash.on{display:flex!important}
+
+/* ── SPLASH ── */
+#splash{min-height:100vh;align-items:center;justify-content:center;flex-direction:column;gap:14px;
+  background:radial-gradient(ellipse at center,#3B0000 0%,#0D0D0D 70%)}
+.sp-drop{font-size:70px;animation:hb 1.4s infinite}
+@keyframes hb{0%,100%{transform:scale(1)}50%{transform:scale(1.12)}}
+.sp-title{font-family:'Tiro Bangla',serif;font-size:34px;letter-spacing:1px}
+.sp-sub{font-size:14px;color:var(--muted)}
+.sp-bar{width:200px;height:3px;background:var(--dark3);border-radius:2px;overflow:hidden;margin-top:18px}
+.sp-fill{height:100%;background:linear-gradient(90deg,var(--r),var(--gold));animation:ld 2.3s ease forwards}
+@keyframes ld{from{width:0}to{width:100%}}
+
+/* ── AUTH ── */
+#authScreen{min-height:100vh;align-items:center;justify-content:center;padding:16px;
+  background:radial-gradient(circle at 20% 50%,rgba(183,28,28,0.12) 0%,transparent 50%),var(--dark)}
+.auth-wrap{width:100%;max-width:460px}
+.auth-brand{text-align:center;margin-bottom:28px}
+.auth-logo{width:78px;height:78px;border-radius:50%;background:linear-gradient(135deg,var(--r),var(--dark3));
+  display:inline-flex;align-items:center;justify-content:center;font-size:34px;margin-bottom:12px;
+  box-shadow:0 0 40px rgba(183,28,28,0.4)}
+.auth-brand h1{font-family:'Tiro Bangla',serif;font-size:26px}
+.auth-brand p{font-size:13px;color:var(--muted);margin-top:4px}
+.auth-card{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:28px;
+  box-shadow:0 20px 60px rgba(0,0,0,0.5)}
+.tab-row{display:flex;background:var(--dark3);border-radius:12px;padding:4px;margin-bottom:24px}
+.tab-btn{flex:1;padding:10px;border:none;border-radius:9px;font-family:'Hind Siliguri',sans-serif;
+  font-size:14px;font-weight:500;cursor:pointer;color:var(--muted);background:transparent;transition:all .25s}
+.tab-btn.on{background:var(--r);color:#fff;font-weight:700;box-shadow:0 4px 12px rgba(183,28,28,0.4)}
+
+/* FORM */
+.fg{margin-bottom:14px}
+.fg label{display:block;font-size:11px;font-weight:700;color:var(--muted);margin-bottom:6px;
+  text-transform:uppercase;letter-spacing:.6px}
+.fg input,.fg select,.fg textarea{width:100%;padding:11px 14px;background:var(--dark3);
+  border:1.5px solid rgba(255,255,255,0.1);border-radius:10px;color:var(--white);
+  font-family:'Hind Siliguri',sans-serif;font-size:14px;outline:none;transition:border-color .2s}
+.fg input:focus,.fg select:focus,.fg textarea:focus{border-color:var(--r2);background:#2A1515}
+.fg select option{background:var(--dark2);color:#fff}
+.fg textarea{resize:vertical;min-height:75px}
+.fr{display:flex;gap:12px}
+.fr .fg{flex:1}
+.fcheck{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.fcheck input[type=checkbox]{width:18px;height:18px;accent-color:var(--r);cursor:pointer}
+.fcheck label{font-size:14px;cursor:pointer}
+
+/* BUTTONS */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:12px 22px;
+  border:none;border-radius:10px;font-family:'Hind Siliguri',sans-serif;font-size:14px;font-weight:600;
+  cursor:pointer;transition:all .2s;white-space:nowrap}
+.btn-full{width:100%}
+.btn-red{background:linear-gradient(135deg,var(--r),var(--r2));color:#fff}
+.btn-red:hover{transform:translateY(-1px);box-shadow:var(--sh)}
+.btn-ghost{background:transparent;border:1.5px solid rgba(255,255,255,0.15);color:#fff}
+.btn-ghost:hover{background:var(--dark3);border-color:var(--r)}
+.btn-gold{background:var(--gold);color:#0D0D0D;font-weight:700}
+.btn-gold:hover{background:var(--goldl)}
+.btn-success{background:var(--success);color:#fff}
+.btn-warn{background:var(--warn);color:#fff}
+.btn-danger{background:#3B000022;color:var(--r4);border:1px solid var(--r)}
+.btn-sm{padding:7px 14px;font-size:12px;border-radius:8px}
+.btn-xs{padding:4px 10px;font-size:11px;border-radius:6px}
+.btn:disabled{opacity:.5;cursor:not-allowed;transform:none!important}
+
+.msg{padding:10px 15px;border-radius:9px;font-size:13px;margin-bottom:14px;display:none}
+.msg-err{background:#3B0000;border:1px solid var(--r);color:#FF8A80}
+.msg-ok{background:#003B00;border:1px solid var(--success);color:#A5D6A7}
+.msg-warn{background:#3B2500;border:1px solid var(--warn);color:#FFB74D}
+
+/* ── TOPBAR ── */
+.topbar{background:var(--dark2);border-bottom:1px solid var(--border);height:60px;
+  display:flex;align-items:center;justify-content:space-between;padding:0 18px;
+  position:sticky;top:0;z-index:200}
+.tb-logo{font-family:'Tiro Bangla',serif;font-size:19px;display:flex;align-items:center;gap:8px}
+.tb-drop{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,var(--r),var(--r2));
+  display:flex;align-items:center;justify-content:center;font-size:16px;box-shadow:0 0 14px rgba(183,28,28,0.5)}
+.tb-right{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.pill{padding:4px 12px;border-radius:20px;font-size:11px;font-weight:600;
+  background:var(--dark3);color:var(--muted);border:1px solid var(--border)}
+.pill-r{background:#3B0000;color:var(--r3);border-color:var(--r)}
+.pill-g{background:#332B00;color:var(--gold);border-color:var(--gold)}
+.tb-btn{background:var(--dark3);border:1px solid var(--border);color:var(--muted);padding:6px 13px;
+  border-radius:8px;cursor:pointer;font-size:12px;font-family:'Hind Siliguri',sans-serif;transition:all .2s}
+.tb-btn:hover{border-color:var(--r);color:var(--r3)}
+
+/* ── NAV ── */
+.nav{background:var(--dark2);border-bottom:1px solid var(--border);display:flex;
+  overflow-x:auto;padding:0 14px;-webkit-overflow-scrolling:touch}
+.nav::-webkit-scrollbar{height:0}
+.nbtn{padding:13px 15px;border:none;background:transparent;font-family:'Hind Siliguri',sans-serif;
+  font-size:13px;font-weight:500;color:var(--muted);cursor:pointer;border-bottom:2.5px solid transparent;
+  margin-bottom:-1px;white-space:nowrap;transition:all .2s}
+.nbtn.on{color:var(--r3);border-bottom-color:var(--r);font-weight:700}
+.nbtn:hover:not(.on){color:#fff}
+
+/* ── CONTENT ── */
+.content{padding:20px 18px;max-width:1100px;margin:0 auto;width:100%}
+.pg{display:none}.pg.on{display:block}
+
+/* NOTICE BANNER */
+#noticeBanner{margin-bottom:18px}
+.notice-item{background:linear-gradient(135deg,#3B2500,#2A1800);border:1px solid var(--warn);
+  border-radius:12px;padding:14px 18px;margin-bottom:10px;display:flex;align-items:flex-start;gap:12px}
+.notice-item .ni-icon{font-size:22px;flex-shrink:0;margin-top:2px}
+.notice-item .ni-body .ni-title{font-weight:700;color:var(--gold);margin-bottom:4px}
+.notice-item .ni-body .ni-text{font-size:13px;color:#FFD54F;line-height:1.6}
+.notice-item .ni-time{font-size:11px;color:var(--muted);margin-top:4px}
+
+/* HERO */
+.hero{background:linear-gradient(135deg,rgba(183,28,28,.9) 0%,rgba(69,0,0,.95) 100%),
+  url("data:image/svg+xml,%3Csvg width='40' height='40' viewBox='0 0 40 40' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='%23fff' fill-opacity='0.03'%3E%3Ccircle cx='20' cy='20' r='15'/%3E%3C/g%3E%3C/svg%3E");
+  border-radius:var(--radius);padding:36px 32px;margin-bottom:22px;position:relative;overflow:hidden;
+  border:1px solid rgba(183,28,28,.3)}
+.hero::after{content:'🩸';position:absolute;right:-10px;top:50%;transform:translateY(-50%);
+  font-size:120px;opacity:.06;pointer-events:none}
+.hero h2{font-family:'Tiro Bangla',serif;font-size:26px;margin-bottom:6px}
+.hero p{font-size:14px;opacity:.88;margin-bottom:20px}
+.sbar{display:flex;gap:9px;flex-wrap:wrap;background:rgba(0,0,0,.3);padding:14px;border-radius:12px;
+  backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,.1)}
+.sbar select,.sbar input{flex:1;min-width:120px;padding:10px 13px;background:rgba(13,13,13,.8);
+  border:1.5px solid rgba(255,255,255,.15);border-radius:9px;color:#fff;
+  font-family:'Hind Siliguri',sans-serif;font-size:14px;outline:none}
+.sbar select:focus,.sbar input:focus{border-color:var(--r3)}
+.sbar select option{background:var(--dark2)}
+
+/* STATS */
+.sgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:22px}
+.scard{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:18px 14px;
+  text-align:center;transition:all .2s}
+.scard:hover{border-color:var(--r);transform:translateY(-2px)}
+.scard .n{font-size:34px;font-weight:700;background:linear-gradient(135deg,var(--r3),var(--gold));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.scard .l{font-size:12px;color:var(--muted);margin-top:3px}
+
+/* SECTION TITLE */
+.sec{font-size:16px;font-weight:700;margin-bottom:14px;display:flex;align-items:center;gap:8px}
+.sec .hl{color:var(--r3)}
+
+/* DONOR CARDS */
+.dgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(265px,1fr));gap:14px}
+.dcard{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:18px;
+  transition:all .25s;position:relative;overflow:hidden}
+.dcard::before{content:'';position:absolute;left:0;top:0;bottom:0;width:4px;
+  background:linear-gradient(180deg,var(--r),var(--r3))}
+.dcard:hover{border-color:rgba(183,28,28,.5);transform:translateY(-2px);box-shadow:0 10px 35px rgba(183,28,28,.18)}
+.dcard.hid{opacity:.45;filter:grayscale(30%)}
+.dcard.hid::before{background:var(--muted)}
+.htag{position:absolute;top:9px;right:9px;background:var(--dark3);color:var(--muted);
+  font-size:10px;font-weight:700;padding:2px 7px;border-radius:8px;border:1px solid var(--border)}
+.bring{width:50px;height:50px;border-radius:50%;background:linear-gradient(135deg,var(--r),var(--r2));
+  display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:800;margin-bottom:12px;
+  box-shadow:0 4px 14px rgba(183,28,28,.4);border:2px solid rgba(255,255,255,.1)}
+.dname{font-size:15px;font-weight:700;margin-bottom:5px}
+.dinfo{font-size:12px;color:var(--muted);line-height:1.9}
+.dinfo .ph{color:var(--r3);font-weight:600;font-size:13px}
+.dinfo .loc{color:rgba(255,255,255,.7)}
+.dacts{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px}
+.avail-on{color:#81C784;font-size:11px;font-weight:700}
+.avail-off{color:var(--muted);font-size:11px}
+.donate-count{display:inline-block;background:#3B0000;color:var(--r3);border:1px solid var(--r);
+  border-radius:8px;padding:2px 9px;font-size:11px;font-weight:700;margin-top:4px}
+
+/* CARD (container) */
+.card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:24px;margin-bottom:18px}
+.card-title{font-size:17px;font-weight:700;color:var(--r3);margin-bottom:18px;padding-bottom:13px;
+  border-bottom:1px solid var(--border)}
+
+/* SOCIAL LINKS */
+.social-strip{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.soc-link{display:inline-flex;align-items:center;gap:7px;padding:8px 15px;border-radius:30px;
+  font-size:13px;font-weight:600;text-decoration:none;transition:all .2s;border:1px solid transparent}
+.soc-link:hover{transform:translateY(-2px);box-shadow:0 4px 16px rgba(0,0,0,.3)}
+.soc-fb{background:#1877F2;color:#fff}
+.soc-yt{background:#FF0000;color:#fff}
+.soc-tw{background:#1DA1F2;color:#fff}
+.soc-ig{background:linear-gradient(135deg,#f09433,#e6683c,#dc2743,#cc2366,#bc1888);color:#fff}
+.soc-wa{background:#25D366;color:#fff}
+.soc-tg{background:#0088cc;color:#fff}
+.soc-other{background:var(--dark3);color:#fff;border-color:var(--border)}
+
+/* REVIEWS */
+.rev-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
+.rev-card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:18px;
+  transition:all .2s}
+.rev-card:hover{border-color:rgba(245,197,24,.3)}
+.rev-top{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.rev-avatar{width:42px;height:42px;border-radius:50%;background:linear-gradient(135deg,var(--r),var(--gold));
+  display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:700;flex-shrink:0}
+.rev-name{font-weight:700;font-size:14px}
+.rev-meta{font-size:11px;color:var(--muted)}
+.stars{color:var(--gold);font-size:14px;margin-bottom:8px}
+.rev-text{font-size:13px;color:rgba(255,255,255,.8);line-height:1.7}
+.rev-badge{display:inline-block;background:#1A3B00;color:#81C784;border:1px solid #2E7D32;
+  border-radius:8px;padding:2px 9px;font-size:11px;font-weight:700;margin-top:8px}
+
+/* NEWS */
+.news-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px}
+.news-card{background:var(--card);border:1px solid var(--border);border-radius:14px;overflow:hidden;
+  transition:all .2s;text-decoration:none;display:block}
+.news-card:hover{border-color:rgba(183,28,28,.5);transform:translateY(-2px)}
+.news-thumb{height:140px;background:linear-gradient(135deg,var(--r),var(--dark3));
+  display:flex;align-items:center;justify-content:center;font-size:50px}
+.news-body{padding:16px}
+.news-src{font-size:11px;color:var(--r3);font-weight:700;margin-bottom:5px;text-transform:uppercase}
+.news-title{font-size:14px;font-weight:600;color:#fff;line-height:1.5;margin-bottom:6px}
+.news-date{font-size:11px;color:var(--muted)}
+
+/* TABLE */
+.tbl-wrap{overflow-x:auto;border-radius:10px;border:1px solid var(--border)}
+table{width:100%;border-collapse:collapse;font-size:13px}
+thead{background:var(--dark3)}
+th{padding:11px 13px;text-align:left;font-weight:700;font-size:11px;color:var(--muted);
+  letter-spacing:.7px;text-transform:uppercase}
+td{padding:11px 13px;border-bottom:1px solid var(--border);vertical-align:middle}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:rgba(183,28,28,.04)}
+.badge{display:inline-block;padding:2px 9px;border-radius:9px;font-size:11px;font-weight:700}
+.b-r{background:#3B0000;color:var(--r3)}
+.b-g{background:#003B00;color:#81C784}
+.b-gold{background:#332B00;color:var(--gold)}
+.b-gr{background:var(--dark3);color:var(--muted)}
+
+/* ADMIN LOG SECTION */
+.admin-creds{background:#0A0A0A;border:1.5px solid var(--r);border-radius:12px;padding:18px;margin-top:16px}
+.admin-creds .act{font-size:11px;font-weight:700;color:var(--r3);margin-bottom:12px;text-transform:uppercase;letter-spacing:.6px}
+.cred-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;
+  background:var(--dark3);border-radius:8px;padding:10px 14px}
+.cred-label{font-size:12px;color:var(--muted)}
+.cred-val{font-size:14px;font-weight:700;font-family:monospace;color:var(--gold)}
+
+/* MODAL */
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.75);display:flex;align-items:center;
+  justify-content:center;z-index:900;padding:16px;backdrop-filter:blur(5px)}
+.modal{background:var(--dark2);border:1px solid var(--border);border-radius:16px;padding:26px;
+  width:100%;max-width:520px;max-height:90vh;overflow-y:auto;box-shadow:0 20px 60px rgba(0,0,0,.7)}
+.modal-title{font-size:17px;font-weight:700;color:var(--r3);margin-bottom:18px}
+.modal-acts{display:flex;gap:10px;margin-top:18px}
+
+/* ALERTS */
+#alertBox{position:fixed;bottom:20px;right:16px;z-index:9999;display:flex;flex-direction:column;gap:7px;max-width:300px}
+.al{padding:12px 16px;border-radius:10px;font-size:13px;font-weight:500;
+  animation:sUp .3s ease;border:1px solid transparent}
+@keyframes sUp{from{transform:translateY(16px);opacity:0}to{transform:translateY(0);opacity:1}}
+.al-ok{background:#003B00;border-color:var(--success);color:#A5D6A7}
+.al-err{background:#3B0000;border-color:var(--r);color:#FF8A80}
+.al-info{background:#001A3B;border-color:#1976D2;color:#90CAF9}
+.al-warn{background:#3B2500;border-color:var(--warn);color:#FFB74D}
+
+/* EMPTY / LOADER */
+.empty{text-align:center;padding:45px 20px;color:var(--muted);grid-column:1/-1}
+.empty .ei{font-size:50px;margin-bottom:12px}
+.loader{display:flex;justify-content:center;padding:40px;grid-column:1/-1}
+.spin{width:34px;height:34px;border:3px solid var(--dark3);border-top-color:var(--r);
+  border-radius:50%;animation:sp .8s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+
+/* LOCATION BADGE */
+.loc-badge{display:inline-flex;align-items:center;gap:5px;background:#001A3B;color:#90CAF9;
+  border:1px solid #1976D2;border-radius:8px;padding:2px 9px;font-size:11px;font-weight:600}
+
+/* TABS INSIDE PAGE */
+.inner-tabs{display:flex;gap:6px;margin-bottom:18px;flex-wrap:wrap}
+.itab{padding:8px 16px;border-radius:9px;border:1.5px solid var(--border);background:transparent;
+  color:var(--muted);font-family:'Hind Siliguri',sans-serif;font-size:13px;cursor:pointer;transition:all .2s}
+.itab.on{background:var(--r);color:#fff;border-color:var(--r)}
+
+@media(max-width:600px){
+  .hero{padding:22px 16px}.hero h2{font-size:20px}
+  .content{padding:14px 12px}.card{padding:18px 14px}.auth-card{padding:22px 14px}
+  .fr{flex-direction:column;gap:8px}
+}
+</style>
+</head>
+<body>
+<div id="alertBox"></div>
+
+<!-- SPLASH -->
+<div id="splash" class="screen on">
+  <div class="sp-drop">🩸</div>
+  <div class="sp-title">রক্তসেবা BD</div>
+  <div class="sp-sub">রক্তদাতা ডাটাবেজ বাংলাদেশ</div>
+  <div class="sp-bar"><div class="sp-fill"></div></div>
+</div>
+
+<!-- AUTH -->
+<div id="authScreen" class="screen">
+<div class="auth-wrap">
+  <div class="auth-brand">
+    <div class="auth-logo">🩸</div>
+    <h1>রক্তসেবা BD</h1>
+    <p>জীবন বাঁচান — রক্ত দিন</p>
+  </div>
+  <div class="auth-card">
+    <div class="tab-row">
+      <button class="tab-btn on" onclick="switchTab('login')">প্রবেশ / Login</button>
+      <button class="tab-btn" onclick="switchTab('reg')">নিবন্ধন / Register</button>
+    </div>
+
+    <!-- LOGIN -->
+    <div id="f-login">
+      <div class="msg msg-err" id="loginErr"></div>
+      <div class="fg"><label>মোবাইল নম্বর অথবা ইমেইল</label>
+        <input type="text" id="lEmail" placeholder="01XXXXXXXXX অথবা your@email.com"></div>
+      <div class="fg"><label>পাসওয়ার্ড</label>
+        <input type="password" id="lPass" placeholder="••••••••" onkeydown="if(event.key==='Enter')doLogin()"></div>
+      <button class="btn btn-red btn-full" id="loginBtn" onclick="doLogin()">প্রবেশ করুন</button>
+      <div style="text-align:center;margin-top:14px">
+        <button onclick="switchTab('forgot')" style="background:none;border:none;color:var(--r3);font-size:13px;cursor:pointer;font-family:'Hind Siliguri',sans-serif;text-decoration:underline">
+          🔑 পাসওয়ার্ড ভুলে গেছেন? (Forget Password)
+        </button>
+      </div>
+    </div>
+
+    <!-- REGISTER -->
+    <div id="f-reg" style="display:none">
+      <div class="msg msg-err" id="regErr"></div>
+      <div class="msg msg-ok" id="regOk"></div>
+      <div class="fr">
+        <div class="fg"><label>পূর্ণ নাম *</label><input type="text" id="rN" placeholder="আপনার নাম"></div>
+        <div class="fg"><label>রক্তের গ্রুপ *</label>
+          <select id="rB"><option value="">নির্বাচন</option>
+            <option>A+</option><option>A-</option><option>B+</option><option>B-</option>
+            <option>O+</option><option>O-</option><option>AB+</option><option>AB-</option>
+          </select></div>
+      </div>
+      <div class="fr">
+        <div class="fg"><label>ফোন নম্বর *</label><input type="text" id="rPh" placeholder="01XXXXXXXXX"></div>
+        <div class="fg"><label>ইমেইল <span style="font-weight:400;color:var(--muted)">(ঐচ্ছিক)</span></label>
+          <input type="email" id="rE" placeholder="email@email.com (না দিলেও হবে)"></div>
+      </div>
+      <div class="fr">
+        <div class="fg"><label>পাসওয়ার্ড *</label><input type="password" id="rP" placeholder="কমপক্ষে ৬ অক্ষর"></div>
+        <div class="fg"><label>লিঙ্গ</label>
+          <select id="rG"><option value="">নির্বাচন</option><option>পুরুষ</option><option>মহিলা</option></select></div>
+      </div>
+      <div class="fr">
+        <div class="fg"><label>জেলা *</label><select id="rDi"><option value="">জেলা নির্বাচন</option></select></div>
+        <div class="fg"><label>উপজেলা / এলাকা</label><input type="text" id="rUp" placeholder="উপজেলা/এলাকা"></div>
+      </div>
+      <div class="fr">
+        <div class="fg"><label>সর্বশেষ রক্তদান</label><input type="date" id="rLD"></div>
+        <div class="fg"><label>মোট রক্তদান (বার)</label>
+          <input type="number" id="rDC" placeholder="কতবার দিয়েছেন" min="0"></div>
+      </div>
+      <button class="btn btn-red btn-full" id="regBtn" onclick="doReg()">নিবন্ধন করুন / Register</button>
+    </div>
+
+    <!-- FORGOT -->
+    <div id="f-forgot" style="display:none">
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:16px">
+        <button onclick="switchTab('login')" style="background:none;border:none;color:var(--muted);font-size:18px;cursor:pointer">←</button>
+        <span style="font-size:15px;font-weight:700;color:var(--r3)">পাসওয়ার্ড পুনরুদ্ধার</span>
+      </div>
+      <div class="msg msg-err" id="fgErr"></div>
+      <div class="msg msg-ok" id="fgOk"></div>
+      <p style="font-size:13px;color:var(--muted);margin-bottom:16px">
+        নিবন্ধিত মোবাইল নম্বর বা ইমেইল দিন। পাসওয়ার্ড রিসেটের কোড পাঠানো হবে।
+      </p>
+      <div class="fg"><label>মোবাইল নম্বর অথবা ইমেইল</label>
+        <input type="text" id="fgInput" placeholder="01XXXXXXXXX অথবা email"></div>
+      <button class="btn btn-gold btn-full" onclick="doForgot()">রিসেট কোড পাঠান</button>
+      <div id="fgReset" style="display:none;margin-top:16px">
+        <div class="msg msg-warn" id="fgWarn" style="display:block">
+          🔐 আপনার মোবাইল/ইমেইলে OTP পাঠানো হয়েছে।<br>
+          <small style="color:var(--muted)">(OTP আপনার মোবাইল/ইমেইলে পাঠানো হবে)</small>
+        </div>
+        <div class="fg"><label>OTP কোড</label><input type="text" id="fgOTP" placeholder="1234"></div>
+        <div class="fg"><label>নতুন পাসওয়ার্ড</label><input type="password" id="fgNewP" placeholder="কমপক্ষে ৬ অক্ষর"></div>
+        <button class="btn btn-red btn-full" onclick="doReset()">পাসওয়ার্ড আপডেট করুন</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SOCIAL LINKS BELOW AUTH CARD -->
+  <div id="authSocial" style="margin-top:18px;text-align:center">
+    <p style="font-size:12px;color:var(--muted);margin-bottom:10px">আমাদের সাথে যুক্ত থাকুন</p>
+    <div id="authSocialLinks" style="display:flex;justify-content:center;flex-wrap:wrap;gap:8px"></div>
+  </div>
+</div>
+</div>
+
+<!-- MAIN -->
+<div id="mainScreen" class="screen">
+  <div class="topbar">
+    <div class="tb-logo"><div class="tb-drop">🩸</div> রক্তসেবা</div>
+    <div class="tb-right">
+      <span class="pill" id="tbName">—</span>
+      <span class="pill pill-g" id="tbAdmin" style="display:none">⭐ ADMIN</span>
+      <button class="tb-btn" onclick="doLogout()">লগআউট</button>
+    </div>
+  </div>
+  <div class="nav" id="mainNav">
+    <button class="nbtn on" onclick="showPg('home')">🏠 হোম</button>
+    <button class="nbtn" onclick="showPg('search')">🔍 রক্ত খুঁজুন</button>
+    <button class="nbtn" onclick="showPg('dreg')">➕ রক্তদাতা হন</button>
+    <button class="nbtn" onclick="showPg('emergency')">🚨 জরুরি সেবা</button>
+    <button class="nbtn" onclick="showPg('reviews')">💬 রিভিউ</button>
+    <button class="nbtn" onclick="showPg('news')">📰 সংবাদ</button>
+    <button class="nbtn" onclick="showPg('profile')">👤 প্রোফাইল</button>
+    <button class="nbtn" id="adminNav" style="display:none" onclick="showPg('admin')">⚙️ অ্যাডমিন</button>
+  </div>
+
+  <div class="content">
+
+    <!-- EMERGENCY PAGE -->
+    <div class="pg" id="pg-emergency">
+      <div style="background:linear-gradient(135deg,#7B0000,#B71C1C);border-radius:16px;padding:28px;margin-bottom:22px;border:1px solid var(--r)">
+        <h2 style="font-size:22px;margin-bottom:6px">🚨 জরুরি সেবা নম্বরসমূহ</h2>
+        <p style="font-size:14px;opacity:.88">বিপদে পড়লে সরাসরি কল করুন — এক ক্লিকেই যোগাযোগ</p>
+      </div>
+      <div style="display:flex;gap:8px;margin-bottom:18px;flex-wrap:wrap">
+        <button class="btn btn-red btn-sm" id="emTabNat" onclick="switchEmTab('national')">🏛️ জাতীয় হটলাইন</button>
+        <button class="btn btn-ghost btn-sm" id="emTabLoc" onclick="switchEmTab('local')">📍 স্থানীয় নম্বর</button>
+      </div>
+      <div class="dgrid" id="emNatGrid"></div>
+      <div class="dgrid" id="emLocGrid" style="display:none"></div>
+    </div>
+
+    <!-- HOME -->
+    <div class="pg on" id="pg-home">
+      <div id="noticeBanner"></div>
+      <div class="hero">
+        <h2>🩸 রক্তদান করুন, জীবন বাঁচান</h2>
+        <p>বাংলাদেশের সবচেয়ে বড় রক্তদাতা ডাটাবেজ — দ্রুত খুঁজুন, সহজে সংযোগ করুন</p>
+        <div class="sbar">
+          <select id="hB"><option value="">সব রক্তের গ্রুপ</option>
+            <option>A+</option><option>A-</option><option>B+</option><option>B-</option>
+            <option>O+</option><option>O-</option><option>AB+</option><option>AB-</option></select>
+          <select id="hD"><option value="">সব জেলা</option></select>
+          <button class="btn btn-gold btn-sm" onclick="quickSearch()">🔍 খুঁজুন</button>
+        </div>
+      </div>
+      <!-- Social Links -->
+      <div id="homeSocial" style="margin-bottom:20px"></div>
+      <!-- Stats -->
+      <div class="sgrid">
+        <div class="scard"><div class="n" id="st1">0</div><div class="l">মোট রক্তদাতা</div></div>
+        <div class="scard"><div class="n" id="st2">0</div><div class="l">সক্রিয় দাতা</div></div>
+        <div class="scard"><div class="n" id="st3">0</div><div class="l">জেলায় সেবা</div></div>
+        <div class="scard"><div class="n" id="st4">0</div><div class="l">মোট রক্তদান</div></div>
+      </div>
+      <div class="sec">⭐ সাম্প্রতিক <span class="hl">রক্তদাতাগণ</span></div>
+      <div class="dgrid" id="homeDonors"><div class="loader"><div class="spin"></div></div></div>
+    </div>
+
+    <!-- SEARCH -->
+    <div class="pg" id="pg-search">
+      <div class="card">
+        <div class="card-title">🔍 রক্তদাতা অনুসন্ধান</div>
+        <div class="fr">
+          <div class="fg"><label>রক্তের গ্রুপ</label>
+            <select id="sB"><option value="">সব গ্রুপ</option>
+              <option>A+</option><option>A-</option><option>B+</option><option>B-</option>
+              <option>O+</option><option>O-</option><option>AB+</option><option>AB-</option></select></div>
+          <div class="fg"><label>জেলা</label><select id="sD"><option value="">সব জেলা</option></select></div>
+          <div class="fg"><label>উপজেলা / এলাকা</label><input type="text" id="sA" placeholder="এলাকার নাম"></div>
+        </div>
+        <div class="fcheck" style="margin-top:4px">
+          <input type="checkbox" id="sAvail">
+          <label for="sAvail">শুধু যারা দানে সক্ষম তাদের দেখান</label>
+        </div>
+        <button class="btn btn-red btn-sm" onclick="doSearch()">অনুসন্ধান করুন</button>
+      </div>
+      <div class="sec">📋 ফলাফল <span class="hl" id="srchCnt"></span></div>
+      <div class="dgrid" id="srchRes">
+        <div class="empty"><div class="ei">🔍</div><p>উপরে ফিল্টার দিয়ে খুঁজুন</p></div></div>
+    </div>
+
+    <!-- DONOR REG -->
+    <div class="pg" id="pg-dreg">
+      <div class="card">
+        <div class="card-title">➕ রক্তদাতা হিসেবে নিবন্ধন / তথ্য আপডেট</div>
+        <div class="msg msg-err" id="drErr"></div>
+        <div class="msg msg-ok" id="drOk"></div>
+        <div class="fr">
+          <div class="fg"><label>পূর্ণ নাম *</label><input type="text" id="dN" placeholder="আপনার নাম"></div>
+          <div class="fg"><label>রক্তের গ্রুপ *</label>
+            <select id="dB"><option value="">নির্বাচন</option>
+              <option>A+</option><option>A-</option><option>B+</option><option>B-</option>
+              <option>O+</option><option>O-</option><option>AB+</option><option>AB-</option></select></div>
+        </div>
+        <div class="fr">
+          <div class="fg"><label>ফোন নম্বর *</label><input type="text" id="dPh" placeholder="01XXXXXXXXX"></div>
+          <div class="fg"><label>জেলা *</label><select id="dDi" onchange="fillUpazila('dDi','dUp')"><option value="">জেলা নির্বাচন</option></select></div>
+        </div>
+        <div class="fr">
+          <div class="fg"><label>উপজেলা / এলাকা</label><input type="text" id="dUp" placeholder="উপজেলা বা এলাকা"></div>
+          <div class="fg"><label>বর্তমান অবস্থান (শহর)</label><input type="text" id="dLoc" placeholder="যেমন: ঢাকা, মিরপুর"></div>
+        </div>
+        <div class="fr">
+          <div class="fg"><label>লিঙ্গ</label>
+            <select id="dGe"><option value="">নির্বাচন</option><option>পুরুষ</option><option>মহিলা</option></select></div>
+          <div class="fg"><label>বয়স</label><input type="number" id="dAg" placeholder="বয়স" min="18" max="60"></div>
+        </div>
+        <div class="fr">
+          <div class="fg"><label>সর্বশেষ রক্তদানের তারিখ</label><input type="date" id="dLD"></div>
+          <div class="fg"><label>এ পর্যন্ত মোট রক্তদান (বার)</label>
+            <input type="number" id="dDC" placeholder="যেমন: ৫" min="0"></div>
+        </div>
+        <div class="fg"><label>বিশেষ তথ্য / নোট</label>
+          <textarea id="dNo" placeholder="কখন যোগাযোগ করবেন, কোনো বিশেষ শর্ত ইত্যাদি"></textarea></div>
+        <div class="fcheck">
+          <input type="checkbox" id="dAv">
+          <label for="dAv">আমি বর্তমানে রক্তদানে সক্ষম ও প্রস্তুত</label>
+        </div>
+        <button class="btn btn-red" id="saveDrBtn" onclick="saveDonor()">তথ্য সংরক্ষণ করুন</button>
+      </div>
+    </div>
+
+    <!-- REVIEWS -->
+    <div class="pg" id="pg-reviews">
+      <div class="card">
+        <div class="card-title">💬 আমাদের সেবা সম্পর্কে আপনার অভিজ্ঞতা শেয়ার করুন</div>
+        <div class="msg msg-err" id="revErr"></div>
+        <div class="msg msg-ok" id="revOk"></div>
+        <div class="fr">
+          <div class="fg"><label>আপনার নাম *</label><input type="text" id="rvN" placeholder="আপনার নাম"></div>
+          <div class="fg"><label>জেলা / এলাকা</label><input type="text" id="rvL" placeholder="যেখান থেকে সেবা পেয়েছেন"></div>
+        </div>
+        <div class="fg"><label>কখন সেবা পেয়েছেন</label><input type="date" id="rvD"></div>
+        <div class="fg"><label>রেটিং</label>
+          <select id="rvR"><option value="5">⭐⭐⭐⭐⭐ অসাধারণ</option>
+            <option value="4">⭐⭐⭐⭐ ভালো</option>
+            <option value="3">⭐⭐⭐ ঠিক আছে</option>
+            <option value="2">⭐⭐ মোটামুটি</option></select></div>
+        <div class="fg"><label>আপনার অভিজ্ঞতা *</label>
+          <textarea id="rvT" placeholder="কীভাবে সেবা পেলেন, কে সাহায্য করলেন, আপনার অনুভূতি..."></textarea></div>
+        <button class="btn btn-gold btn-sm" onclick="submitReview()">রিভিউ জমা দিন</button>
+      </div>
+      <div class="sec">❤️ উপকৃতদের <span class="hl">অভিজ্ঞতা</span></div>
+      <div class="rev-grid" id="revGrid"><div class="loader"><div class="spin"></div></div></div>
+    </div>
+
+    <!-- NEWS -->
+    <div class="pg" id="pg-news">
+      <div class="sec">📰 সংবাদ মাধ্যমে <span class="hl">রক্তসেবা</span></div>
+      <div class="news-grid" id="newsGrid"><div class="loader"><div class="spin"></div></div></div>
+    </div>
+
+    <!-- PROFILE -->
+    <div class="pg" id="pg-profile">
+      <div class="card" id="profileCard">
+        <div class="card-title">👤 আমার প্রোফাইল</div>
+        <div id="profileContent"><div class="loader"><div class="spin"></div></div></div>
+      </div>
+    </div>
+
+    <!-- ADMIN -->
+    <div class="pg" id="pg-admin">
+      <div style="background:linear-gradient(135deg,#1A0000,#2D0505);border:1px solid var(--r);border-radius:12px;padding:14px 18px;margin-bottom:18px;font-size:14px">
+        ⚙️ <strong>অ্যাডমিন প্যানেল</strong> — সম্পূর্ণ নিয়ন্ত্রণ আপনার হাতে
+      </div>
+
+      <div class="inner-tabs">
+        <button class="itab on" onclick="adminTab('donors')">👥 রক্তদাতা</button>
+        <button class="itab" onclick="adminTab('notices')">📢 নোটিশ</button>
+        <button class="itab" onclick="adminTab('emergency-mgmt')">🚨 জরুরি নম্বর</button>
+        <button class="itab" onclick="adminTab('social')">🔗 সোশ্যাল মিডিয়া</button>
+        <button class="itab" onclick="adminTab('news-mgmt')">📰 সংবাদ</button>
+        <button class="itab" onclick="adminTab('admins')">🛡️ অ্যাডমিন ব্যবস্থাপনা</button>
+        <button class="itab" onclick="adminTab('reviews-mgmt')">💬 রিভিউ</button>
+      </div>
+
+      <!-- EMERGENCY MGMT TAB -->
+      <div id="atab-emergency-mgmt" style="display:none">
+        <div class="card"><div class="card-title">🚨 জরুরি নম্বর যোগ / সম্পাদনা করুন</div>
+          <div class="msg msg-err" id="emErr"></div>
+          <div class="msg msg-ok" id="emOk"></div>
+          <input type="hidden" id="emEditId">
+          <div class="fr">
+            <div class="fg"><label>স্তর *</label>
+              <select id="emLevel"><option value="national">🏛️ জাতীয় (সারা বাংলাদেশ)</option><option value="local">📍 স্থানীয়</option></select>
+            </div>
+            <div class="fg"><label>ধরন *</label>
+              <select id="emCat"><option value="পুলিশ">🚔 পুলিশ</option><option value="অ্যাম্বুলেন্স">🚑 অ্যাম্বুলেন্স</option><option value="হাসপাতাল">🏥 হাসপাতাল</option><option value="ফায়ার সার্ভিস">🚒 ফায়ার সার্ভিস</option><option value="ব্লাড ব্যাংক">🩸 ব্লাড ব্যাংক</option><option value="ক্লিনিক">🏨 ক্লিনিক</option><option value="বিদ্যুৎ">⚡ বিদ্যুৎ</option><option value="গ্যাস">🔥 গ্যাস</option><option value="অন্যান্য">📞 অন্যান্য</option></select>
+            </div>
+          </div>
+          <div class="fr">
+            <div class="fg"><label>প্রতিষ্ঠানের নাম *</label><input type="text" id="emName" placeholder="যেমন: ঢাকা মেডিকেল কলেজ হাসপাতাল"></div>
+            <div class="fg"><label>ফোন / হটলাইন নম্বর *</label><input type="text" id="emPhone" placeholder="01XXXXXXXXX বা 16XXX"></div>
+          </div>
+          <div class="fr">
+            <div class="fg"><label>জেলা <small style="font-weight:400">(জাতীয় হলে ফাঁকা রাখুন)</small></label>
+              <select id="emDist"><option value="">সারা বাংলাদেশ / জাতীয়</option></select>
+            </div>
+            <div class="fg"><label>ঠিকানা / বিস্তারিত</label><input type="text" id="emAddr" placeholder="ঠিকানা বা বিশেষ তথ্য"></div>
+          </div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap">
+            <button class="btn btn-red btn-sm" onclick="saveEmEntry()" id="emSaveBtn">🚨 নম্বর যোগ করুন</button>
+            <button class="btn btn-ghost btn-sm" id="emCancelBtn" style="display:none" onclick="cancelEmEdit()">✕ বাতিল</button>
+          </div>
+        </div>
+        <div class="sec">📋 যুক্ত <span class="hl">জরুরি নম্বরসমূহ</span></div>
+        <div id="emAdminList"></div>
+      </div>
+
+      <!-- DONORS TAB -->
+      <div id="atab-donors">
+        <div class="sgrid">
+          <div class="scard"><div class="n" id="at1">0</div><div class="l">মোট দাতা</div></div>
+          <div class="scard"><div class="n" id="at2">0</div><div class="l">অ্যাপ্রুভড</div></div>
+          <div class="scard"><div class="n" id="at3">0</div><div class="l">পেন্ডিং</div></div>
+          <div class="scard"><div class="n" id="at4">0</div><div class="l">হাইড করা</div></div>
+        </div>
+        <div class="card">
+          <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px">
+            <button class="btn btn-ghost btn-sm" onclick="toggleSite()" id="siteBtn">🔒 পাবলিক হাইড/শো</button>
+            <button class="btn btn-success btn-sm" onclick="approveAll()">✅ সব অ্যাপ্রুভ</button>
+            <button class="btn btn-sm" style="background:var(--dark3);color:var(--muted);border:1px solid var(--border)" onclick="exportCSV()">📥 CSV ডাউনলোড</button>
+            <span id="siteBadge" class="badge b-g">● সাইট সক্রিয়</span>
+          </div>
+          <div class="tbl-wrap">
+            <table><thead><tr><th>#</th><th>নাম</th><th>ফোন</th><th>রক্ত</th><th>জেলা</th><th>স্ট্যাটাস</th><th>দৃশ্য</th><th>অ্যাকশন</th></tr></thead>
+            <tbody id="donorTbody"></tbody></table>
+          </div>
+        </div>
+      </div>
+
+      <!-- NOTICES TAB -->
+      <div id="atab-notices" style="display:none">
+        <div class="card">
+          <div class="card-title">📢 নতুন নোটিশ যোগ করুন</div>
+          <div class="fg"><label>নোটিশের শিরোনাম *</label><input type="text" id="ntTitle" placeholder="জরুরি বিজ্ঞপ্তি"></div>
+          <div class="fg"><label>নোটিশের বিস্তারিত *</label><textarea id="ntText" placeholder="নোটিশের বিস্তারিত তথ্য..."></textarea></div>
+          <div class="fg"><label>মেয়াদ শেষ (ঐচ্ছিক)</label><input type="date" id="ntExp"></div>
+          <button class="btn btn-warn btn-sm" onclick="addNotice()">নোটিশ প্রকাশ করুন</button>
+        </div>
+        <div class="sec">📋 প্রকাশিত নোটিশ</div>
+        <div id="noticeList"></div>
+      </div>
+
+      <!-- SOCIAL TAB -->
+      <div id="atab-social" style="display:none">
+        <div class="card">
+          <div class="card-title">🔗 সোশ্যাল মিডিয়া লিঙ্ক যোগ করুন</div>
+          <div class="fr">
+            <div class="fg"><label>প্ল্যাটফর্ম</label>
+              <select id="socPlat">
+                <option value="facebook">Facebook</option>
+                <option value="youtube">YouTube</option>
+                <option value="instagram">Instagram</option>
+                <option value="twitter">Twitter / X</option>
+                <option value="whatsapp">WhatsApp Group</option>
+                <option value="telegram">Telegram</option>
+                <option value="other">অন্যান্য</option>
+              </select></div>
+            <div class="fg"><label>লেবেল (নাম)</label><input type="text" id="socLabel" placeholder="যেমন: Facebook পেজ"></div>
+          </div>
+          <div class="fg"><label>লিঙ্ক (URL) *</label><input type="url" id="socUrl" placeholder="https://..."></div>
+          <button class="btn btn-success btn-sm" onclick="addSocial()">লিঙ্ক যোগ করুন</button>
+        </div>
+        <div class="sec">🔗 যুক্ত লিঙ্কসমূহ</div>
+        <div id="socList"></div>
+      </div>
+
+      <!-- NEWS MGMT TAB -->
+      <div id="atab-news-mgmt" style="display:none">
+        <div class="card">
+          <div class="card-title">📰 সংবাদ যোগ করুন</div>
+          <div class="fr">
+            <div class="fg"><label>সংবাদ মাধ্যমের নাম *</label><input type="text" id="nwSrc" placeholder="যেমন: Prothom Alo"></div>
+            <div class="fg"><label>প্রকাশের তারিখ</label><input type="date" id="nwDate"></div>
+          </div>
+          <div class="fg"><label>শিরোনাম *</label><input type="text" id="nwTitle" placeholder="সংবাদের শিরোনাম"></div>
+          <div class="fg"><label>লিঙ্ক (URL)</label><input type="url" id="nwUrl" placeholder="https://..."></div>
+          <div class="fg"><label>সংক্ষিপ্ত বিবরণ</label><textarea id="nwDesc" placeholder="সংবাদের সংক্ষিপ্ত সারসংক্ষেপ"></textarea></div>
+          <button class="btn btn-success btn-sm" onclick="addNews()">সংবাদ যোগ করুন</button>
+        </div>
+        <div id="newsList" style="margin-top:16px"></div>
+      </div>
+
+      <!-- ADMINS TAB -->
+      <div id="atab-admins" style="display:none">
+        <div class="card">
+          <div class="card-title">🛡️ নতুন অ্যাডমিন নিযুক্ত করুন</div>
+          <p style="font-size:13px;color:var(--muted);margin-bottom:14px">⚠️ শুধুমাত্র মেইন অ্যাডমিন (ক্রিয়েটর) নতুন অ্যাডমিন যুক্ত বা সরাতে পারবেন।</p>
+          <div class="fr">
+            <div class="fg"><label>ইমেইল *</label><input type="email" id="newAdminEmail" placeholder="নতুন সদস্যের ইমেইল"></div>
+            <div class="fg"><label>নাম *</label><input type="text" id="newAdminName" placeholder="নাম"></div>
+          </div>
+          <div class="fr">
+            <div class="fg"><label>পাসওয়ার্ড *</label><input type="password" id="newAdminPass" placeholder="পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)"></div>
+            <div class="fg"><label>ভূমিকা *</label>
+              <select id="newAdminRole">
+                <option value="admin">🛡️ অ্যাডমিন — সব কিছু পরিচালনা</option>
+                <option value="moderator">📋 মডারেটর — শুধু রক্তদাতা ও রিভিউ</option>
+              </select>
+            </div>
+          </div>
+          <button class="btn btn-gold btn-sm" onclick="addAdmin()">সদস্য যোগ করুন</button>
+        </div>
+        <div class="sec">🛡️ বর্তমান <span class="hl">অ্যাডমিনগণ</span></div>
+        <div id="adminList"></div>
+
+        <!-- ADMIN CREDENTIALS (main admin only) -->
+        <div class="admin-creds" id="adminCreds">
+          <div class="act">🔐 অ্যাডমিন লগইন তথ্য (শুধু আপনি দেখতে পাচ্ছেন)</div>
+          <div id="credList"></div>
+        </div>
+
+        <!-- PASSWORD CHANGE -->
+        <div class="card" style="margin-top:16px;border:1.5px solid var(--r)">
+          <div class="card-title">🔑 আমার পাসওয়ার্ড পরিবর্তন করুন</div>
+          <div class="msg msg-err" id="cpErr"></div>
+          <div class="msg msg-ok" id="cpOk"></div>
+          <div class="fg"><label>বর্তমান পাসওয়ার্ড *</label>
+            <input type="password" id="cpOld" placeholder="বর্তমান পাসওয়ার্ড"></div>
+          <div class="fr">
+            <div class="fg"><label>নতুন পাসওয়ার্ড *</label>
+              <input type="password" id="cpNew" placeholder="কমপক্ষে ৬ অক্ষর"></div>
+            <div class="fg"><label>নতুন পাসওয়ার্ড নিশ্চিত করুন *</label>
+              <input type="password" id="cpConf" placeholder="পুনরায় লিখুন"></div>
+          </div>
+          <button class="btn btn-red btn-sm" onclick="changePassword()">পাসওয়ার্ড পরিবর্তন করুন</button>
+        </div>
+      </div>
+
+      <!-- REVIEWS MGMT -->
+      <div id="atab-reviews-mgmt" style="display:none">
+        <div class="sec">💬 সব <span class="hl">রিভিউ</span> ব্যবস্থাপনা</div>
+        <div id="revMgmtList"></div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- EDIT MODAL -->
+<div class="modal-bg" id="editModal" style="display:none">
+  <div class="modal">
+    <div class="modal-title">✏️ তথ্য সম্পাদনা</div>
+    <div class="fr"><div class="fg"><label>নাম</label><input type="text" id="eN"></div>
+      <div class="fg"><label>রক্ত গ্রুপ</label>
+        <select id="eB"><option>A+</option><option>A-</option><option>B+</option><option>B-</option>
+          <option>O+</option><option>O-</option><option>AB+</option><option>AB-</option></select></div></div>
+    <div class="fg"><label>ফোন</label><input type="text" id="eP"></div>
+    <div class="fr"><div class="fg"><label>জেলা</label><input type="text" id="eDi"></div>
+      <div class="fg"><label>এলাকা</label><input type="text" id="eAr"></div></div>
+    <div class="fg"><label>স্ট্যাটাস</label>
+      <select id="eSt"><option value="approved">অ্যাপ্রুভড</option>
+        <option value="pending">পেন্ডিং</option><option value="suspended">সাসপেন্ড</option></select></div>
+    <div class="fcheck"><input type="checkbox" id="eVis"><label for="eVis">পাবলিকলি দৃশ্যমান</label></div>
+    <div class="modal-acts">
+      <button class="btn btn-red" onclick="saveEdit()">সংরক্ষণ</button>
+      <button class="btn btn-ghost" onclick="closeModal('editModal')">বাতিল</button>
+    </div>
+  </div>
+</div>
+
+<!-- CONTACT MODAL -->
+<div class="modal-bg" id="contactModal" style="display:none">
+  <div class="modal">
+    <div class="modal-title">📞 রক্তদাতার সাথে যোগাযোগ করুন</div>
+    <div id="contactContent"></div>
+    <div class="modal-acts"><button class="btn btn-ghost" onclick="closeModal('contactModal')">বন্ধ করুন</button></div>
+  </div>
+</div>
+
+<!-- RATING MODAL -->
+<div class="modal-bg" id="rateModal" style="display:none">
+  <div class="modal">
+    <div class="modal-title">⭐ ডোনারকে রেটিং দিন</div>
+    <p style="font-size:13px;color:var(--muted);margin-bottom:16px">এই রক্তদাতার সাহায্যে কতটুকু উপকৃত হয়েছেন?</p>
+    <div id="rateDonorName" style="font-weight:700;font-size:16px;margin-bottom:16px;color:var(--r3)"></div>
+    <div class="fg"><label>রেটিং নির্বাচন করুন</label>
+      <select id="rateVal">
+        <option value="5">⭐⭐⭐⭐⭐ অসাধারণ — অনেক উপকার হয়েছে</option>
+        <option value="4">⭐⭐⭐⭐ ভালো — সাহায্য পেয়েছি</option>
+        <option value="3">⭐⭐⭐ ঠিক আছে</option>
+        <option value="2">⭐⭐ মোটামুটি</option>
+        <option value="1">⭐ হতাশাজনক</option>
+      </select>
+    </div>
+    <div class="modal-acts">
+      <button class="btn btn-gold" onclick="submitRating()">রেটিং জমা দিন</button>
+      <button class="btn btn-ghost" onclick="closeModal('rateModal')">বাতিল</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════
+//  ALL 64 DISTRICTS
+// ═══════════════════════════════════════
+const DISTRICTS = [
+  'ঢাকা','গাজীপুর','নারায়ণগঞ্জ','মানিকগঞ্জ','মুন্সিগঞ্জ','নরসিংদী','রাজবাড়ী',
+  'মাদারীপুর','গোপালগঞ্জ','ফরিদপুর','শরিয়তপুর','কিশোরগঞ্জ','ময়মনসিংহ','টাঙ্গাইল',
+  'জামালপুর','শেরপুর','নেত্রকোনা','চট্টগ্রাম','কক্সবাজার','রাঙ্গামাটি','বান্দরবান',
+  'খাগড়াছড়ি','নোয়াখালী','লক্ষ্মীপুর','ফেনী','কুমিল্লা','চাঁদপুর','ব্রাহ্মণবাড়িয়া',
+  'সিলেট','মৌলভীবাজার','হবিগঞ্জ','সুনামগঞ্জ','রাজশাহী','চাঁপাইনবাবগঞ্জ','নওগাঁ',
+  'নাটোর','পাবনা','সিরাজগঞ্জ','বগুড়া','জয়পুরহাট','খুলনা','যশোর','সাতক্ষীরা',
+  'বাগেরহাট','নড়াইল','মাগুরা','ঝিনাইদহ','কুষ্টিয়া','চুয়াডাঙ্গা','মেহেরপুর',
+  'বরিশাল','ঝালকাঠি','পিরোজপুর','পটুয়াখালী','ভোলা','বরগুনা','রংপুর',
+  'গাইবান্ধা','কুড়িগ্রাম','লালমনিরহাট','নীলফামারী','দিনাজপুর','ঠাকুরগাঁও','পঞ্চগড়'
+];
+
+// ═══════════════════════════════════════
+//  STORAGE
+// ═══════════════════════════════════════
+const S = {
+  g: k => JSON.parse(localStorage.getItem(k)||'null'),
+  s: (k,v) => localStorage.setItem(k, JSON.stringify(v)),
+};
+const K = {
+  USERS:'rs_users', DONORS:'rs_donors', CUR:'rs_cur',
+  NOTICES:'rs_notices', SOCIAL:'rs_social', NEWS:'rs_news',
+  REVIEWS:'rs_reviews', SITE:'rs_site'
+};
+
+const getUsers=()=>S.g(K.USERS)||[];
+const saveUsers=u=>S.s(K.USERS,u);
+
+// Firebase-aware donor functions
+async function fetchDonors(){
+  if(USE_FIREBASE){
+    try{
+      const snap=await fbDB.collection('donors').get();
+      return snap.docs.map(d=>({id:d.id,...d.data(),
+        createdAt:d.data().createdAt?.toDate?.()?.toISOString()||new Date().toISOString()
+      }));
+    }catch(e){console.log('Firestore error:',e);return getDonors();}
+  }
+  return getDonors();
+}
+
+async function saveDonorToDB(entry, docId){
+  if(USE_FIREBASE){
+    try{
+      const id=docId||entry.id||'d'+Date.now();
+      const data={...entry};
+      delete data.id;
+      data.updatedAt=firebase.firestore.FieldValue.serverTimestamp();
+      await fbDB.collection('donors').doc(id).set(data,{merge:true});
+      return id;
+    }catch(e){console.log('Save error:',e);}
+  }
+  // localStorage fallback
+  const donors=getDonors();
+  const idx=donors.findIndex(d=>d.uid===entry.uid);
+  if(idx>=0){donors[idx]={...donors[idx],...entry};}
+  else{donors.push({id:'d'+Date.now(),...entry,created:Date.now()});}
+  saveDonors(donors);
+}
+
+async function deleteDonorFromDB(id){
+  if(USE_FIREBASE){
+    try{await fbDB.collection('donors').doc(id).delete();}
+    catch(e){console.log('Delete error:',e);}
+  } else {
+    saveDonors(getDonors().filter(d=>d.id!==id));
+  }
+}
+
+async function updateDonorField(id, fields){
+  if(USE_FIREBASE){
+    try{await fbDB.collection('donors').doc(id).update(fields);}
+    catch(e){console.log('Update error:',e);}
+  } else {
+    const donors=getDonors();
+    const idx=donors.findIndex(d=>d.id===id);
+    if(idx>=0){donors[idx]={...donors[idx],...fields};saveDonors(donors);}
+  }
+}
+
+const getDonors=()=>S.g(K.DONORS)||[];
+const saveDonors=d=>S.s(K.DONORS,d);
+const getNotices=()=>S.g(K.NOTICES)||[];
+const saveNotices=n=>S.s(K.NOTICES,n);
+const getSocial=()=>S.g(K.SOCIAL)||[];
+const saveSocial=s=>S.s(K.SOCIAL,s);
+const getNews=()=>S.g(K.NEWS)||[];
+const saveNews=n=>S.s(K.NEWS,n);
+const getReviews=()=>S.g(K.REVIEWS)||[];
+const saveReviews=r=>S.s(K.REVIEWS,r);
+const getSiteHidden=()=>S.g(K.SITE)||false;
+const setSiteHidden=v=>S.s(K.SITE,v);
+
+// ═══════════════════════════════════════
+//  FIREBASE CONFIG (আসল ডাটাবেজ)
+// ═══════════════════════════════════════
+const firebaseConfig = {
+  apiKey: "AIzaSyABEl-6yq4otDgSo5kkaGFZNRME6_K5ifM",
+  authDomain: "rokto-seba-bd.firebaseapp.com",
+  projectId: "rokto-seba-bd",
+  storageBucket: "rokto-seba-bd.firebasestorage.app",
+  messagingSenderId: "906472184647",
+  appId: "1:906472184647:web:b39117738c8256226aca62",
+  measurementId: "G-W2XVBYKYS9"
+};
+
+let fbApp=null, fbDB=null, fbAuth=null, USE_FIREBASE=false;
+
+function initFirebase(){
+  try {
+    if(typeof firebase==='undefined'){USE_FIREBASE=false;console.log('⚠️ Firebase SDK লোড হয়নি, localStorage ব্যবহার হচ্ছে');return;}
+    fbApp=firebase.apps&&firebase.apps.length?firebase.apps[0]:firebase.initializeApp(firebaseConfig);
+    fbDB=firebase.firestore();fbAuth=firebase.auth();USE_FIREBASE=true;
+    console.log('✅ Firebase সংযুক্ত হয়েছে');
+  }catch(e){console.log('⚠️ Firebase সংযোগ হয়নি, localStorage ব্যবহার হচ্ছে:',e.message);USE_FIREBASE=false;}
+}
+
+let CUR=null, IS_ADMIN=false, IS_MAIN_ADMIN=false;
+let editingId=null, forgotTarget=null;
+
+// ═══════════════════════════════════════
+//  INIT DEMO DATA
+// ═══════════════════════════════════════
+function initData(){
+  if(!getUsers().length){
+    saveUsers([
+      {uid:'main_admin',name:'মেইন অ্যাডমিন',email:'admin@rokto.bd',phone:'01700000000',password:'admin123',role:'main_admin'},
+      {uid:'u2',name:'মোঃ রহিম উদ্দিন',email:'rahim@email.com',phone:'01712345678',password:'123456',role:'user'},
+      {uid:'u3',name:'সুমাইয়া বেগম',email:'sumaiya@email.com',phone:'01812345678',password:'123456',role:'user'},
+      {uid:'u4',name:'করিম হোসেন',email:'karim@email.com',phone:'01912345678',password:'123456',role:'user'},
+    ]);
+  }
+  if(!getDonors().length){
+    saveDonors([
+      {id:'d1',uid:'u2',name:'মোঃ রহিম উদ্দিন',phone:'01712345678',blood:'A+',district:'ঢাকা',area:'মিরপুর',location:'ঢাকা, মিরপুর',age:28,gender:'পুরুষ',lastDonate:'2024-10-15',donateCount:7,note:'সকাল ৯টা - বিকেল ৫টা',available:true,status:'approved',visible:true,created:Date.now()},
+      {id:'d2',uid:'u3',name:'সুমাইয়া বেগম',phone:'01812345678',blood:'O+',district:'চট্টগ্রাম',area:'নাসিরাবাদ',location:'চট্টগ্রাম শহর',age:24,gender:'মহিলা',lastDonate:'2024-08-20',donateCount:3,note:'',available:true,status:'approved',visible:true,created:Date.now()},
+      {id:'d3',uid:'u4',name:'করিম হোসেন',phone:'01912345678',blood:'B+',district:'রাজশাহী',area:'বোয়ালিয়া',location:'রাজশাহী মহানগর',age:32,gender:'পুরুষ',lastDonate:'2024-06-01',donateCount:12,note:'',available:false,status:'pending',visible:false,created:Date.now()},
+      {id:'d4',uid:'x4',name:'আলী আহমেদ',phone:'01612345678',blood:'AB+',district:'সিলেট',area:'জালালাবাদ',location:'সিলেট',age:29,gender:'পুরুষ',lastDonate:'2024-09-10',donateCount:5,note:'জরুরি হলে রাতেও যোগাযোগ করুন',available:true,status:'approved',visible:true,created:Date.now()},
+      {id:'d5',uid:'x5',name:'নাজনীন আক্তার',phone:'01512345678',blood:'O-',district:'খুলনা',area:'সোনাডাঙ্গা',location:'খুলনা',age:26,gender:'মহিলা',lastDonate:'2024-07-15',donateCount:2,note:'',available:true,status:'approved',visible:true,created:Date.now()},
+      {id:'d6',uid:'x6',name:'আব্দুল্লাহ মামুন',phone:'01312345678',blood:'B-',district:'ময়মনসিংহ',area:'কোতোয়ালি',location:'ময়মনসিংহ শহর',age:30,gender:'পুরুষ',lastDonate:'2024-11-01',donateCount:9,note:'',available:true,status:'approved',visible:true,created:Date.now()},
+    ]);
+  }
+  if(!getNotices().length){
+    saveNotices([{id:'n1',title:'স্বাগতম!',text:'রক্তসেবা BD-তে আপনাকে স্বাগতম। রক্তদান করুন, জীবন বাঁচান।',created:Date.now()}]);
+  }
+  if(!getSocial().length){
+    saveSocial([
+      {id:'s1',platform:'facebook',label:'Facebook পেজ',url:'https://facebook.com'},
+      {id:'s2',platform:'youtube',label:'YouTube চ্যানেল',url:'https://youtube.com'},
+    ]);
+  }
+  if(!getReviews().length){
+    saveReviews([
+      {id:'r1',name:'মোঃ জাহিদ হাসান',location:'ঢাকা, মোহাম্মদপুর',date:'2024-11-10',rating:5,text:'রক্তসেবা BD-র মাধ্যমে মাত্র ৩০ মিনিটের মধ্যে রক্ত পেয়েছিলাম। আমার মায়ের জীবন রক্ষায় এই সেবা অমূল্য ভূমিকা রেখেছে।',approved:true},
+      {id:'r2',name:'ফারহানা বেগম',location:'চট্টগ্রাম',date:'2024-10-25',rating:5,text:'অনেক দ্রুত সাহায্য পেয়েছি। ডোনারের সাথে সরাসরি যোগাযোগ করতে পেরেছি। ধন্যবাদ রক্তসেবা BD।',approved:true},
+    ]);
+  }
+  if(!getNews().length){
+    saveNews([
+      {id:'nw1',source:'প্রথম আলো',title:'রক্তসেবা BD: অনলাইনে রক্তদাতা খোঁজার নতুন দিগন্ত',date:'2024-11-15',url:'#',desc:'বাংলাদেশে রক্তের সংকট মোকাবেলায় নতুন উদ্যোগ হিসেবে রক্তসেবা BD প্ল্যাটফর্ম দ্রুত জনপ্রিয়তা পাচ্ছে।',created:Date.now()},
+    ]);
+  }
+}
+
+// ═══════════════════════════════════════
+//  FILL DISTRICTS
+// ═══════════════════════════════════════
+function fillDistricts(){
+  ['rDi','dDi','hD','sD'].forEach(id=>{
+    const el=document.getElementById(id);
+    if(!el)return;
+    const isFilter = id==='hD'||id==='sD';
+    if(isFilter) el.innerHTML='<option value="">সব জেলা</option>';
+    else el.innerHTML='<option value="">জেলা নির্বাচন</option>';
+    DISTRICTS.forEach(d=>{const o=document.createElement('option');o.value=d;o.textContent=d;el.appendChild(o);});
+  });
+}
+function fillUpazila(distId, upazilaId){/* placeholder - user types manually */}
+
+// ═══════════════════════════════════════
+//  WINDOW LOAD
+// ═══════════════════════════════════════
+// ═══════════════════════════════════════
+//  AUTH
+// ═══════════════════════════════════════
+function showAuth(){document.getElementById('authScreen').classList.add('on');}
+function switchTab(t){
+  ['login','reg','forgot'].forEach(x=>{
+    document.getElementById('f-'+x).style.display=x===t?'block':'none';
+  });
+  const tabs=['login','reg'];
+  document.querySelectorAll('.tab-btn').forEach((b,i)=>b.classList.toggle('on',tabs[i]===t));
+}
+
+async function doLogin(){
+  const input=v('lEmail'), pass=v('lPass');
+  const err=document.getElementById('loginErr');
+  if(!input||!pass){showMsg(err,'মোবাইল নম্বর/ইমেইল ও পাসওয়ার্ড দিন');return;}
+
+  if(USE_FIREBASE){
+    // ইমেইল দিয়ে লগইন
+    let email=input;
+    // ফোন দিয়ে লগইন হলে Firestore থেকে ইমেইল খোঁজো
+    if(!input.includes('@')){
+      try{
+        const snap=await fbDB.collection('users').where('phone','==',input).limit(1).get();
+        if(snap.empty){showMsg(err,'এই মোবাইল নম্বরে কোনো অ্যাকাউন্ট নেই');return;}
+        email=snap.docs[0].data().email;
+      }catch(e){showMsg(err,'সংযোগ সমস্যা, আবার চেষ্টা করুন');return;}
+    }
+    try{
+      const cred=await fbAuth.signInWithEmailAndPassword(email,pass);
+      const doc=await fbDB.collection('users').doc(cred.user.uid).get();
+      const data=doc.data()||{};
+      CUR={uid:cred.user.uid,email:cred.user.email,name:data.name||cred.user.displayName,...data};
+      IS_ADMIN=['admin','main_admin','moderator'].includes(data.role);
+      IS_MAIN_ADMIN=data.role==='main_admin';
+      S.s(K.CUR,{uid:CUR.uid});
+      err.style.display='none';
+      loadMain();
+    }catch(e){
+      showMsg(err,'ভুল মোবাইল/ইমেইল বা পাসওয়ার্ড');
+    }
+    return;
+  }
+
+  // localStorage fallback
+  const users=getUsers();
+  const u=users.find(x=>(x.email===input||x.phone===input)&&x.password===pass);
+  if(!u){showMsg(err,'ভুল মোবাইল/ইমেইল বা পাসওয়ার্ড');return;}
+  CUR=u; IS_ADMIN=u.role==='admin'||u.role==='main_admin'; IS_MAIN_ADMIN=u.role==='main_admin';
+  err.style.display='none';
+  S.s(K.CUR,{uid:u.uid});
+  loadMain();
+}
+
+async function doReg(){
+  const name=v('rN'),phone=v('rPh'),pass=v('rP'),blood=v('rB'),dist=v('rDi');
+  const email=v('rE');
+  const err=document.getElementById('regErr'),ok=document.getElementById('regOk');
+  if(!name||!phone||!pass||!blood||!dist){showMsg(err,'নাম, ফোন, পাসওয়ার্ড, রক্তের গ্রুপ ও জেলা অবশ্যই দিতে হবে (*)');return;}
+  if(pass.length<6){showMsg(err,'পাসওয়ার্ড কমপক্ষে ৬ অক্ষর');return;}
+  if(!email){showMsg(err,'Firebase-এ নিবন্ধনের জন্য ইমেইল দিতে হবে');return;}
+
+  if(USE_FIREBASE){
+    try{
+      // ফোন ডুপ্লিকেট চেক
+      const phoneSnap=await fbDB.collection('users').where('phone','==',phone).limit(1).get();
+      if(!phoneSnap.empty){showMsg(err,'এই মোবাইল নম্বর আগেই নিবন্ধিত');return;}
+
+      const cred=await fbAuth.createUserWithEmailAndPassword(email,pass);
+      await cred.user.updateProfile({displayName:name});
+      const uid=cred.user.uid;
+      const userData={uid,name,email,phone,role:'user',createdAt:firebase.firestore.FieldValue.serverTimestamp()};
+      await fbDB.collection('users').doc(uid).set(userData);
+      await fbDB.collection('donors').doc(uid).set({
+        uid,name,phone,blood,district:dist,
+        area:v('rUp'),location:'',age:'',gender:v('rG'),
+        lastDonate:v('rLD'),donateCount:parseInt(v('rDC'))||0,
+        note:'',available:true,status:'approved',visible:true,ratings:[],
+        createdAt:firebase.firestore.FieldValue.serverTimestamp()
+      });
+      err.style.display='none';
+      showMsg(ok,'নিবন্ধন সফল! এখন প্রবেশ করুন।');
+      setTimeout(()=>switchTab('login'),1800);
+    }catch(e){
+      if(e.code==='auth/email-already-in-use') showMsg(err,'এই ইমেইল আগেই নিবন্ধিত');
+      else showMsg(err,'সমস্যা হয়েছে: '+e.message);
+    }
+    return;
+  }
+
+  // localStorage fallback
+  const users=getUsers();
+  if(users.find(u=>u.phone===phone)){showMsg(err,'এই মোবাইল নম্বর আগেই নিবন্ধিত');return;}
+  if(email&&users.find(u=>u.email===email)){showMsg(err,'এই ইমেইল আগেই নিবন্ধিত');return;}
+  const uid='u'+Date.now();
+  users.push({uid,name,email:email||'',phone,password:pass,role:'user'});
+  saveUsers(users);
+  const donors=getDonors();
+  donors.push({
+    id:'d'+Date.now(),uid,name,phone,blood,district:dist,
+    area:v('rUp'),location:'',age:'',gender:v('rG'),
+    lastDonate:v('rLD'),donateCount:parseInt(v('rDC'))||0,
+    note:'',available:true,status:'approved',visible:true,
+    ratings:[],created:Date.now()
+  });
+  saveDonors(donors);
+  err.style.display='none';
+  showMsg(ok,'নিবন্ধন সফল! এখন প্রবেশ করুন।');
+  setTimeout(()=>switchTab('login'),1800);
+}
+
+function doForgot(){
+  const input=v('fgInput');
+  const err=document.getElementById('fgErr'),ok=document.getElementById('fgOk');
+  if(!input){showMsg(err,'ইমেইল বা ফোন নম্বর দিন');return;}
+  const users=getUsers();
+  const u=users.find(x=>x.email===input||x.phone===input);
+  if(!u){showMsg(err,'এই ইমেইল বা ফোন নম্বরে কোনো অ্যাকাউন্ট পাওয়া যায়নি');return;}
+  forgotTarget=u.uid;
+  err.style.display='none';
+  showMsg(ok,'OTP পাঠানো হয়েছে। আপনার মোবাইল/ইমেইল চেক করুন।');
+  document.getElementById('fgReset').style.display='block';
+}
+
+function doReset(){
+  const otp=v('fgOTP'),newP=v('fgNewP');
+  const err=document.getElementById('fgErr'),ok=document.getElementById('fgOk');
+  if(otp!=='1234'){showMsg(err,'ভুল OTP কোড');return;}
+  if(newP.length<6){showMsg(err,'পাসওয়ার্ড কমপক্ষে ৬ অক্ষর');return;}
+  const users=getUsers();
+  const idx=users.findIndex(u=>u.uid===forgotTarget);
+  if(idx<0){showMsg(err,'ত্রুটি হয়েছে');return;}
+  users[idx].password=newP;
+  saveUsers(users);
+  err.style.display='none';
+  showMsg(ok,'পাসওয়ার্ড সফলভাবে পরিবর্তন হয়েছে! এখন লগইন করুন।');
+  document.getElementById('fgReset').style.display='none';
+  forgotTarget=null;
+  setTimeout(()=>switchTab('login'),2000);
+}
+
+function doLogout(){
+  CUR=null;IS_ADMIN=false;IS_MAIN_ADMIN=false;
+  S.s(K.CUR,null);
+  document.getElementById('mainScreen').classList.remove('on');
+  document.getElementById('authScreen').classList.add('on');
+  document.getElementById('lEmail').value='';
+  document.getElementById('lPass').value='';
+}
+
+// ═══════════════════════════════════════
+//  MAIN
+// ═══════════════════════════════════════
+function loadMain(){
+  document.getElementById('authScreen').classList.remove('on');
+  document.getElementById('mainScreen').classList.add('on');
+  document.getElementById('tbName').textContent=CUR.name;
+  document.getElementById('tbAdmin').style.display=IS_ADMIN?'inline-block':'none';
+  document.getElementById('adminNav').style.display=IS_ADMIN?'inline-block':'none';
+  showPg('home');
+  renderNotices();
+  renderSocialStrip();
+  renderAuthSocial();
+  loadStats();
+  loadHomeDonors();
+  renderReviews();
+  renderNews();
+}
+
+function renderAuthSocial(){
+  const links=getSocial();
+  const el=document.getElementById('authSocialLinks');
+  if(!el)return;
+  el.innerHTML=links.map(l=>`<a class="soc-link ${SOCCLS[l.platform]||'soc-other'}" href="${l.url}" target="_blank" rel="noopener" style="font-size:12px;padding:6px 12px">${SOCICONS[l.platform]||'🔗'} ${l.label}</a>`).join('');
+}
+
+function showPg(id){
+  document.querySelectorAll('.pg').forEach(p=>p.classList.remove('on'));
+  document.querySelectorAll('.nbtn').forEach(b=>b.classList.remove('on'));
+  const pg=document.getElementById('pg-'+id);
+  if(pg)pg.classList.add('on');
+  const map={home:0,search:1,dreg:2,emergency:3,reviews:4,news:5,profile:6,admin:7};
+  const navs=document.querySelectorAll('.nbtn');
+  if(map[id]!==undefined)navs[map[id]]?.classList.add('on');
+  if(id==='profile')renderProfile();
+  if(id==='emergency'){renderEmergencyPage();switchEmTab('national');}
+  if(id==='admin'){adminTab('donors');loadAdminDonors();loadAdminStats();}
+  if(id==='dreg')prefillDonorForm();
+}
+
+// ═══════════════════════════════════════
+//  NOTICES
+// ═══════════════════════════════════════
+function renderNotices(){
+  const notices=getNotices();
+  const el=document.getElementById('noticeBanner');
+  if(!notices.length){el.innerHTML='';return;}
+  el.innerHTML=notices.slice(-3).reverse().map(n=>`
+    <div class="notice-item">
+      <div class="ni-icon">📢</div>
+      <div class="ni-body">
+        <div class="ni-title">${n.title}</div>
+        <div class="ni-text">${n.text}</div>
+        <div class="ni-time">${new Date(n.created).toLocaleDateString('bn-BD')}</div>
+      </div>
+    </div>`).join('');
+}
+
+// ═══════════════════════════════════════
+//  SOCIAL STRIP
+// ═══════════════════════════════════════
+const SOCICONS={facebook:'👍 Facebook',youtube:'▶️ YouTube',instagram:'📸 Instagram',twitter:'🐦 Twitter',whatsapp:'💬 WhatsApp',telegram:'✈️ Telegram',other:'🔗 লিঙ্ক'};
+const SOCCLS={facebook:'soc-fb',youtube:'soc-yt',instagram:'soc-ig',twitter:'soc-tw',whatsapp:'soc-wa',telegram:'soc-tg',other:'soc-other'};
+
+function renderSocialStrip(){
+  const links=getSocial();
+  const el=document.getElementById('homeSocial');
+  if(!links.length){el.innerHTML='';return;}
+  el.innerHTML=`<div class="social-strip">${links.map(l=>`
+    <a class="soc-link ${SOCCLS[l.platform]||'soc-other'}" href="${l.url}" target="_blank" rel="noopener">
+      ${SOCICONS[l.platform]||'🔗 লিঙ্ক'} — ${l.label}
+    </a>`).join('')}</div>`;
+}
+
+// ═══════════════════════════════════════
+//  STATS
+// ═══════════════════════════════════════
+async function loadStats(){
+  const d=await fetchDonors();
+  const pub=d.filter(x=>x.visible&&x.status==='approved');
+  const totalDonations=d.reduce((s,x)=>s+(parseInt(x.donateCount)||0),0);
+  const dists=new Set(pub.map(x=>x.district)).size;
+  document.getElementById('st1').textContent=d.length;
+  document.getElementById('st2').textContent=pub.length;
+  document.getElementById('st3').textContent=dists;
+  document.getElementById('st4').textContent=totalDonations;
+}
+
+async function loadAdminStats(){
+  const d=await fetchDonors();
+  document.getElementById('at1').textContent=d.length;
+  document.getElementById('at2').textContent=d.filter(x=>x.status==='approved').length;
+  document.getElementById('at3').textContent=d.filter(x=>x.status==='pending').length;
+  document.getElementById('at4').textContent=d.filter(x=>!x.visible).length;
+}
+
+// ═══════════════════════════════════════
+//  DONOR CARD
+// ═══════════════════════════════════════
+function avgRating(d){
+  if(!d||!d.ratings||!Array.isArray(d.ratings)||!d.ratings.length)return 0;
+  return (d.ratings.reduce((s,r)=>s+r,0)/d.ratings.length).toFixed(1);
+}
+function starStr(avg){
+  const n=Math.round(avg);
+  return '⭐'.repeat(n)+'☆'.repeat(5-n);
+}
+
+function buildCard(d,adminMode=false){
+  const hidden=!d.visible||d.status!=='approved';
+  const cls=hidden&&!adminMode?'dcard hid':'dcard';
+  const htag=hidden&&adminMode?'<span class="htag">হাইড</span>':'';
+  const ph=`<span class="ph">📞 ${d.phone}</span>`;
+  const avail=d.available
+    ?'<span class="avail-on">● দানে সক্ষম</span>'
+    :'<span class="avail-off">● বর্তমানে অক্ষম</span>';
+  const dc=d.donateCount>0?`<span class="donate-count">🩸 ${d.donateCount} বার দান</span>`:'';
+  const loc=d.location?`<span class="loc-badge">📍 ${d.location}</span>`:'';
+  const avg=avgRating(d);
+  const ratingHtml=avg>0
+    ?`<span style="font-size:12px;color:var(--gold)">${starStr(avg)} (${avg}/5)</span>`
+    :'';
+  const rateBtn=!adminMode&&CUR
+    ?`<button class="btn btn-xs" style="background:#332B00;color:var(--gold);border:1px solid var(--gold)" onclick="openRateModal('${d.id}')">⭐ রেটিং দিন</button>`:'';
+
+  const adminBtns=adminMode?`
+    <button class="btn btn-ghost btn-xs" onclick="openEdit('${d.id}')">✏️ সম্পাদনা</button>
+    <button class="btn btn-xs ${d.visible?'btn-danger':'btn-success'}" onclick="toggleVis('${d.id}')">
+      ${d.visible?'🙈 হাইড':'👁️ শো'}</button>
+    <button class="btn btn-danger btn-xs" onclick="delDonor('${d.id}')">🗑️</button>`
+    :`<button class="btn btn-red btn-sm" onclick="showContact('${d.id}')">📞 যোগাযোগ</button>${rateBtn}`;
+
+  return `<div class="${cls}">
+    ${htag}
+    <div class="bring">${d.blood}</div>
+    <div class="dname">${d.name}</div>
+    <div class="dinfo">
+      ${ph}
+      <span class="loc">🗺️ ${d.district}${d.area?', '+d.area:''}</span>
+      ${d.location?`<span>${loc}</span>`:''}
+      ${d.gender?`<span>👤 ${d.gender}</span>`:''}
+      ${d.lastDonate?`<span>🩸 শেষ দান: ${d.lastDonate}</span>`:''}
+      ${d.donateCount>0?`<span>${dc}</span>`:''}
+      ${avail}
+      ${ratingHtml?`<span>${ratingHtml}</span>`:''}
+      ${d.note?`<span style="font-size:12px;font-style:italic;color:rgba(255,255,255,.6)">💬 ${d.note}</span>`:''}
+    </div>
+    <div class="dacts">${adminBtns}</div>
+  </div>`;
+}
+
+let _donorCache=[];
+async function showContact(id){
+  let d=_donorCache.find(x=>x.id===id);
+  if(!d){_donorCache=await fetchDonors();d=_donorCache.find(x=>x.id===id);}
+  if(!d){showAl('তথ্য পাওয়া যায়নি','err');return;}
+  document.getElementById('contactContent').innerHTML=`
+    <div style="display:flex;align-items:center;gap:14px;margin-bottom:18px">
+      <div class="bring">${d.blood}</div>
+      <div><div style="font-size:18px;font-weight:700">${d.name}</div>
+        <div style="font-size:13px;color:var(--muted)">${d.district}${d.area?', '+d.area:''}</div></div>
+    </div>
+    <div style="background:var(--dark3);border-radius:12px;padding:16px;margin-bottom:14px">
+      <p style="font-size:13px;color:var(--muted);margin-bottom:6px">ফোন নম্বর</p>
+      <p style="font-size:22px;font-weight:700;color:var(--r3)">📞 ${d.phone}</p>
+    </div>
+    ${d.location?`<p style="font-size:13px;margin-bottom:8px">📍 বর্তমান অবস্থান: <strong>${d.location}</strong></p>`:''}
+    ${d.note?`<p style="font-size:13px;color:rgba(255,255,255,.7);background:var(--dark3);padding:10px 14px;border-radius:9px">💬 ${d.note}</p>`:''}
+    <a href="tel:${d.phone}" class="btn btn-red btn-full" style="margin-top:14px;text-decoration:none">📞 এখনই কল করুন</a>
+    <a href="https://wa.me/88${d.phone}" target="_blank" class="btn btn-sm btn-success" style="margin-top:8px;text-decoration:none;width:100%;display:flex">💬 WhatsApp করুন</a>`;
+  document.getElementById('contactModal').style.display='flex';
+}
+
+// ═══════════════════════════════════════
+//  HOME DONORS
+// ═══════════════════════════════════════
+async function loadHomeDonors(){
+  const el=document.getElementById('homeDonors');
+  el.innerHTML='<div class="loader"><div class="spin"></div></div>';
+  const hidden=getSiteHidden();
+  _donorCache=await fetchDonors();
+  const show=IS_ADMIN?_donorCache.slice(0,6):_donorCache.filter(d=>!hidden&&d.visible&&d.status==='approved').slice(0,6);
+  el.innerHTML=show.length?show.map(d=>buildCard(d)).join(''):`<div class="empty"><div class="ei">🩸</div><p>কোনো রক্তদাতা নেই</p></div>`;
+}
+
+function quickSearch(){
+  const blood=document.getElementById('hB')?document.getElementById('hB').value:'';
+  const dist=document.getElementById('hD')?document.getElementById('hD').value:'';
+  const sB=document.getElementById('sB');
+  const sD=document.getElementById('sD');
+  const sA=document.getElementById('sA');
+  const sAv=document.getElementById('sAvail');
+  if(sB)sB.value=blood;
+  if(sD)sD.value=dist;
+  if(sA)sA.value='';
+  if(sAv)sAv.checked=false;
+  showPg('search');
+  doSearch();
+}
+
+async function doSearch(){
+  const blood=v('sB'),dist=v('sD'),area=v('sA').toLowerCase().trim();
+  const avail=document.getElementById('sAvail').checked;
+  const hidden=getSiteHidden();
+  const el=document.getElementById('srchRes');
+  el.innerHTML='<div class="loader"><div class="spin"></div></div>';
+  _donorCache=await fetchDonors();let donors=[..._donorCache];
+  if(!IS_ADMIN)donors=donors.filter(d=>!hidden&&d.visible&&d.status==='approved');
+  if(blood)donors=donors.filter(d=>d.blood===blood);
+  if(dist)donors=donors.filter(d=>d.district===dist);
+  if(area)donors=donors.filter(d=>(d.area||'').toLowerCase().includes(area)||(d.location||'').toLowerCase().includes(area));
+  if(avail)donors=donors.filter(d=>d.available);
+  document.getElementById('srchCnt').textContent=`— ${donors.length} জন পাওয়া গেছে`;
+  el.innerHTML=donors.length?donors.map(d=>buildCard(d)).join(''):`<div class="empty"><div class="ei">😔</div><p>কোনো রক্তদাতা পাওয়া যায়নি</p></div>`;
+}
+
+// ═══════════════════════════════════════
+//  SAVE DONOR
+// ═══════════════════════════════════════
+async function saveDonor(){
+  const name=v('dN'),blood=v('dB'),phone=v('dPh'),dist=v('dDi');
+  const err=document.getElementById('drErr'),ok=document.getElementById('drOk');
+  if(!name||!blood||!phone||!dist){showMsg(err,'সব * তথ্য পূরণ করুন');return;}
+  const entry={
+    uid:CUR.uid,name,blood,phone,district:dist,
+    area:v('dUp'),location:v('dLoc'),age:v('dAg'),gender:v('dGe'),
+    lastDonate:v('dLD'),donateCount:parseInt(v('dDC'))||0,
+    note:v('dNo'),available:document.getElementById('dAv').checked,
+    status:'approved',visible:true
+  };
+  await saveDonorToDB(entry, USE_FIREBASE?CUR.uid:null);
+  err.style.display='none';
+  showMsg(ok,'তথ্য সফলভাবে সংরক্ষণ হয়েছে!');
+  loadHomeDonors();loadStats();
+  showAl('রক্তদাতার তথ্য আপডেট হয়েছে ✅','ok');
+}
+
+async function prefillDonorForm(){
+  let d;
+  if(USE_FIREBASE){
+    try{
+      const doc=await fbDB.collection('donors').doc(CUR.uid).get();
+      if(doc.exists)d={id:doc.id,...doc.data()};
+    }catch(e){}
+  } else {
+    d=getDonors().find(x=>x.uid===CUR?.uid);
+  }
+  if(!d)return;
+  ['dN','dPh','dUp','dLoc','dAg','dNo'].forEach(id=>{
+    const map={dN:'name',dPh:'phone',dUp:'area',dLoc:'location',dAg:'age',dNo:'note'};
+    const el=document.getElementById(id);
+    if(el)el.value=d[map[id]]||'';
+  });
+  document.getElementById('dB').value=d.blood||'';
+  document.getElementById('dDi').value=d.district||'';
+  document.getElementById('dGe').value=d.gender||'';
+  document.getElementById('dLD').value=d.lastDonate||'';
+  document.getElementById('dDC').value=d.donateCount||'';
+  document.getElementById('dAv').checked=d.available||false;
+}
+
+// ═══════════════════════════════════════
+//  PROFILE
+// ═══════════════════════════════════════
+async function renderProfile(){
+  const el=document.getElementById('profileContent');
+  el.innerHTML='<div class="loader"><div class="spin"></div></div>';
+  let d;
+  if(USE_FIREBASE){
+    try{
+      const doc=await fbDB.collection('donors').doc(CUR.uid).get();
+      if(doc.exists)d={id:doc.id,...doc.data()};
+    }catch(e){}
+  } else {
+    d=getDonors().find(x=>x.uid===CUR?.uid);
+  }
+  el.innerHTML=`
+    <div style="margin-bottom:20px;padding-bottom:16px;border-bottom:1px solid var(--border)">
+      <p style="margin-bottom:8px"><span style="font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px">নাম</span><br><strong style="font-size:16px">${CUR.name}</strong></p>
+      <p style="margin-bottom:8px"><span style="font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px">ইমেইল</span><br>${CUR.email||'দেওয়া হয়নি'}</p>
+      <p style="margin-bottom:8px"><span style="font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px">ফোন</span><br>${CUR.phone||'—'}</p>
+      <p><span style="font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px">ভূমিকা</span><br>${IS_MAIN_ADMIN?'⭐ মেইন অ্যাডমিন':IS_ADMIN?'🛡️ অ্যাডমিন':'সাধারণ ব্যবহারকারী'}</p>
+    </div>
+    ${d?`<p style="font-weight:700;color:var(--r3);margin-bottom:12px">🩸 আমার রক্তদাতা কার্ড</p>
+      ${buildCard(d,false)}
+      <br>
+      <button class="btn btn-ghost btn-sm" onclick="showPg('dreg')">✏️ তথ্য আপডেট করুন</button>`
+    :`<div class="empty"><div class="ei">🩸</div>
+      <p>আপনি এখনো রক্তদাতা হিসেবে নিবন্ধিত নন</p><br>
+      <button class="btn btn-red btn-sm" onclick="showPg('dreg')">রক্তদাতা হিসেবে যোগ দিন</button></div>`}`;
+}
+
+// ═══════════════════════════════════════
+//  REVIEWS
+// ═══════════════════════════════════════
+function renderReviews(){
+  const reviews=getReviews().filter(r=>r.approved);
+  const el=document.getElementById('revGrid');
+  if(!reviews.length){el.innerHTML='<div class="empty"><div class="ei">💬</div><p>এখনো কোনো রিভিউ নেই</p></div>';return;}
+  const stars=n=>'⭐'.repeat(parseInt(n));
+  el.innerHTML=reviews.map(r=>`<div class="rev-card">
+    <div class="rev-top">
+      <div class="rev-avatar">${r.name[0]}</div>
+      <div><div class="rev-name">${r.name}</div>
+        <div class="rev-meta">${r.location||''} • ${r.date||''}</div></div>
+    </div>
+    <div class="stars">${stars(r.rating)}</div>
+    <div class="rev-text">${r.text}</div>
+    <span class="rev-badge">✅ যাচাইকৃত</span>
+  </div>`).join('');
+}
+
+function submitReview(){
+  const name=v('rvN'),text=v('rvT');
+  const err=document.getElementById('revErr'),ok=document.getElementById('revOk');
+  if(!name||!text){showMsg(err,'নাম ও অভিজ্ঞতা লিখুন');return;}
+  const reviews=getReviews();
+  reviews.push({id:'r'+Date.now(),name,location:v('rvL'),date:v('rvD'),rating:v('rvR'),text,approved:false,created:Date.now()});
+  saveReviews(reviews);
+  err.style.display='none';
+  showMsg(ok,'রিভিউ জমা হয়েছে! অ্যাডমিন অনুমোদনের পর প্রকাশিত হবে।');
+  ['rvN','rvL','rvD','rvT'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('rvR').value='5';
+}
+
+// ═══════════════════════════════════════
+//  NEWS
+// ═══════════════════════════════════════
+function renderNews(){
+  const news=getNews();
+  const el=document.getElementById('newsGrid');
+  if(!news.length){el.innerHTML='<div class="empty"><div class="ei">📰</div><p>কোনো সংবাদ নেই</p></div>';return;}
+  el.innerHTML=news.map(n=>`
+    <a class="news-card" href="${n.url||'#'}" target="_blank">
+      <div class="news-thumb">📰</div>
+      <div class="news-body">
+        <div class="news-src">${n.source}</div>
+        <div class="news-title">${n.title}</div>
+        ${n.desc?`<div style="font-size:12px;color:var(--muted);margin-bottom:6px;line-height:1.5">${n.desc.slice(0,100)}...</div>`:''}
+        <div class="news-date">${n.date||''}</div>
+      </div>
+    </a>`).join('');
+}
+
+// ═══════════════════════════════════════
+//  ADMIN
+// ═══════════════════════════════════════
+function adminTab(t){
+  ['donors','notices','emergency-mgmt','social','news-mgmt','admins','reviews-mgmt'].forEach(x=>{
+    const el=document.getElementById('atab-'+x);
+    if(el)el.style.display=x===t?'block':'none';
+  });
+  document.querySelectorAll('.itab').forEach((b,i)=>{
+    const tabs=['donors','notices','emergency-mgmt','social','news-mgmt','admins','reviews-mgmt'];
+    b.classList.toggle('on',tabs[i]===t);
+  });
+  if(t==='notices')renderNoticeAdmin();
+  if(t==='emergency-mgmt'){renderEmergencyAdmin();const el=document.getElementById('emDist');if(el&&el.options.length<2){DISTRICTS.forEach(d=>{const o=document.createElement('option');o.value=d;o.textContent=d;el.appendChild(o);});}}
+  if(t==='emergency-mgmt'){renderEmergencyAdmin();const el=document.getElementById('emDist');if(el&&el.options.length<2){DISTRICTS.forEach(d=>{const o=document.createElement('option');o.value=d;o.textContent=d;el.appendChild(o);});}}
+  if(t==='social')renderSocialAdmin();
+  if(t==='news-mgmt')renderNewsAdmin();
+  if(t==='admins'){renderAdminList();renderCredList();}
+  if(t==='reviews-mgmt')renderRevMgmt();
+}
+
+function loadAdminDonors(){
+  fetchDonors().then(donors=>{
+    const tbody=document.getElementById('donorTbody');
+    if(!donors.length){tbody.innerHTML='<tr><td colspan="8" style="text-align:center;padding:30px;color:var(--muted)">কোনো তথ্য নেই</td></tr>';return;}
+    tbody.innerHTML=donors.map((d,i)=>`<tr>
+      <td>${i+1}</td><td><strong>${d.name}</strong></td><td>${d.phone}</td>
+      <td><span class="badge b-r">${d.blood}</span></td>
+      <td>${d.district}</td>
+      <td><span class="badge ${d.status==='approved'?'b-g':d.status==='pending'?'b-gold':'b-gr'}">
+        ${d.status==='approved'?'অ্যাপ্রুভড':d.status==='pending'?'পেন্ডিং':'সাসপেন্ড'}</span></td>
+      <td><span class="badge ${d.visible?'b-g':'b-gr'}">${d.visible?'👁️ দৃশ্যমান':'🙈 হাইড'}</span></td>
+      <td><div style="display:flex;gap:5px;flex-wrap:wrap">
+        <button class="btn btn-ghost btn-xs" onclick="openEdit('${d.id}')">✏️</button>
+        <button class="btn btn-xs ${d.visible?'btn-danger':'btn-success'}" onclick="toggleVis('${d.id}',${!!d.visible})">
+          ${d.visible?'🙈':'👁️'}</button>
+        <button class="btn btn-danger btn-xs" onclick="delDonor('${d.id}')">🗑️</button>
+      </div></td>
+    </tr>`).join('');
+    loadAdminStats();
+  });
+}
+
+async function toggleVis(id,currentVisible){
+  await updateDonorField(id,{visible:!currentVisible});
+  loadAdminDonors();loadHomeDonors();
+  showAl(!currentVisible?'দৃশ্যমান করা হয়েছে':'হাইড করা হয়েছে','ok');
+}
+
+async function delDonor(id){
+  if(!confirm('এই রক্তদাতার তথ্য মুছে দিতে চান?'))return;
+  await deleteDonorFromDB(id);
+  loadAdminDonors();loadHomeDonors();loadStats();
+  showAl('মুছে দেওয়া হয়েছে','ok');
+}
+
+async function approveAll(){
+  const donors=await fetchDonors();
+  if(USE_FIREBASE){
+    const batch=fbDB.batch();
+    donors.forEach(d=>{const ref=fbDB.collection('donors').doc(d.id);batch.update(ref,{status:'approved',visible:true});});
+    await batch.commit();
+  } else {
+    donors.forEach(x=>{x.status='approved';x.visible=true;});saveDonors(donors);
+  }
+  loadAdminDonors();loadHomeDonors();loadStats();
+  showAl('সব অ্যাপ্রুভ করা হয়েছে ✅','ok');
+}
+
+function toggleSite(){
+  const h=!getSiteHidden();setSiteHidden(h);
+  document.getElementById('siteBadge').textContent=h?'● হাইড মোড':'● সাইট সক্রিয়';
+  document.getElementById('siteBadge').className='badge '+(h?'b-gr':'b-g');
+  loadHomeDonors();
+  showAl(h?'⚠️ পাবলিক তথ্য হাইড করা হয়েছে':'✅ পাবলিক মোড চালু হয়েছে',h?'warn':'ok');
+}
+
+async function exportCSV(){
+  const d=await fetchDonors();
+  const rows=[['নাম','ফোন','রক্ত','জেলা','এলাকা','অবস্থান','লিঙ্গ','বয়স','দান সংখ্যা','স্ট্যাটাস'],
+    ...d.map(x=>[x.name,x.phone,x.blood,x.district,x.area||'',x.location||'',x.gender||'',x.age||'',x.donateCount||0,x.status])];
+  const csv=rows.map(r=>r.join(',')).join('\n');
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob(['\uFEFF'+csv],{type:'text/csv;charset=utf-8;'}));
+  a.download='rokto_donors_'+new Date().toISOString().split('T')[0]+'.csv';a.click();
+  showAl('CSV ডাউনলোড শুরু হয়েছে 📥','ok');
+}
+
+// NOTICE ADMIN
+function addNotice(){
+  const title=v('ntTitle'),text=v('ntText');
+  if(!title||!text){showAl('শিরোনাম ও বিস্তারিত দিন','err');return;}
+  const n=getNotices();
+  n.push({id:'n'+Date.now(),title,text,expires:v('ntExp')||null,created:Date.now()});
+  saveNotices(n);
+  document.getElementById('ntTitle').value='';document.getElementById('ntText').value='';document.getElementById('ntExp').value='';
+  renderNoticeAdmin();renderNotices();
+  showAl('নোটিশ প্রকাশ হয়েছে 📢','ok');
+}
+function renderNoticeAdmin(){
+  const el=document.getElementById('noticeList');
+  const n=getNotices();
+  if(!n.length){el.innerHTML='<p style="color:var(--muted);font-size:14px">কোনো নোটিশ নেই</p>';return;}
+  el.innerHTML=n.map(x=>`<div class="notice-item" style="margin-bottom:10px">
+    <div class="ni-icon">📢</div>
+    <div class="ni-body" style="flex:1">
+      <div class="ni-title">${x.title}</div>
+      <div class="ni-text">${x.text}</div>
+    </div>
+    <button class="btn btn-danger btn-xs" onclick="delNotice('${x.id}')">🗑️</button>
+  </div>`).join('');
+}
+function delNotice(id){saveNotices(getNotices().filter(x=>x.id!==id));renderNoticeAdmin();renderNotices();showAl('নোটিশ মুছে দেওয়া হয়েছে','ok');}
+
+// SOCIAL ADMIN
+function addSocial(){
+  const url=v('socUrl'),label=v('socLabel'),platform=v('socPlat');
+  if(!url){showAl('URL দিন','err');return;}
+  const s=getSocial();
+  s.push({id:'s'+Date.now(),platform,label:label||platform,url});
+  saveSocial(s);
+  document.getElementById('socUrl').value='';document.getElementById('socLabel').value='';
+  renderSocialAdmin();renderSocialStrip();
+  showAl('সোশ্যাল লিঙ্ক যোগ হয়েছে ✅','ok');
+}
+function renderSocialAdmin(){
+  const el=document.getElementById('socList');
+  const s=getSocial();
+  if(!s.length){el.innerHTML='<p style="color:var(--muted);font-size:14px">কোনো লিঙ্ক নেই</p>';return;}
+  el.innerHTML=`<div style="display:flex;flex-direction:column;gap:10px">${s.map(x=>`
+    <div style="display:flex;align-items:center;justify-content:space-between;background:var(--card);border:1px solid var(--border);border-radius:10px;padding:12px 16px">
+      <div>
+        <a class="soc-link ${SOCCLS[x.platform]||'soc-other'}" href="${x.url}" target="_blank" style="font-size:13px">${SOCICONS[x.platform]||'🔗'} ${x.label}</a>
+      </div>
+      <button class="btn btn-danger btn-xs" onclick="delSocial('${x.id}')">🗑️</button>
+    </div>`).join('')}</div>`;
+}
+function delSocial(id){saveSocial(getSocial().filter(x=>x.id!==id));renderSocialAdmin();renderSocialStrip();showAl('লিঙ্ক মুছে দেওয়া হয়েছে','ok');}
+
+// NEWS ADMIN
+function addNews(){
+  const src=v('nwSrc'),title=v('nwTitle');
+  if(!src||!title){showAl('মিডিয়া নাম ও শিরোনাম দিন','err');return;}
+  const n=getNews();
+  n.unshift({id:'nw'+Date.now(),source:src,title,date:v('nwDate'),url:v('nwUrl'),desc:v('nwDesc'),created:Date.now()});
+  saveNews(n);
+  ['nwSrc','nwTitle','nwDate','nwUrl','nwDesc'].forEach(id=>document.getElementById(id).value='');
+  renderNewsAdmin();renderNews();
+  showAl('সংবাদ যোগ হয়েছে ✅','ok');
+}
+function renderNewsAdmin(){
+  const el=document.getElementById('newsList');
+  const n=getNews();
+  if(!n.length){el.innerHTML='<p style="color:var(--muted);font-size:14px">কোনো সংবাদ নেই</p>';return;}
+  el.innerHTML=n.map(x=>`<div style="display:flex;align-items:flex-start;gap:12px;background:var(--card);border:1px solid var(--border);border-radius:10px;padding:14px;margin-bottom:10px">
+    <div style="flex:1"><strong>${x.source}</strong> — ${x.title}<br>
+      <span style="font-size:12px;color:var(--muted)">${x.date||''} ${x.url?`• <a href="${x.url}" target="_blank" style="color:var(--r3)">লিঙ্ক</a>`:''}</span></div>
+    <button class="btn btn-danger btn-xs" onclick="delNews('${x.id}')">🗑️</button>
+  </div>`).join('');
+}
+function delNews(id){saveNews(getNews().filter(x=>x.id!==id));renderNewsAdmin();renderNews();showAl('সংবাদ মুছে দেওয়া হয়েছে','ok');}
+
+// ADMINS
+function addAdmin(){
+  if(!IS_MAIN_ADMIN){showAl('শুধু মেইন অ্যাডমিন এটি করতে পারবেন','err');return;}
+  const email=v('newAdminEmail'),name=v('newAdminName'),pass=v('newAdminPass');
+  const roleEl=document.getElementById('newAdminRole');
+  const role=roleEl?roleEl.value:'admin';
+  if(!email||!name||!pass){showAl('সব তথ্য দিন','err');return;}
+  if(pass.length<6){showAl('পাসওয়ার্ড কমপক্ষে ৬ অক্ষর','err');return;}
+  const users=getUsers();
+  if(users.find(u=>u.email===email)){showAl('এই ইমেইল আগেই আছে','err');return;}
+  users.push({uid:'admin'+Date.now(),name,email,phone:'',password:pass,role});
+  saveUsers(users);
+  ['newAdminEmail','newAdminName','newAdminPass'].forEach(id=>document.getElementById(id).value='');
+  renderAdminList();renderCredList();
+  showAl(`${role==='moderator'?'মডারেটর':'অ্যাডমিন'} যোগ হয়েছে ✅`,'ok');
+}
+function changeRole(uid,newRole){
+  if(!IS_MAIN_ADMIN)return;
+  const users=getUsers();const i=users.findIndex(u=>u.uid===uid);
+  if(i>=0){users[i].role=newRole;saveUsers(users);}
+  renderAdminList();renderCredList();showAl('ভূমিকা পরিবর্তন হয়েছে ✅','ok');
+}
+function renderAdminList(){
+  const el=document.getElementById('adminList');
+  const admins=getUsers().filter(u=>['admin','main_admin','moderator'].includes(u.role));
+  el.innerHTML=`<div style="display:flex;flex-direction:column;gap:10px;margin-bottom:16px">${admins.map(a=>`
+    <div style="display:flex;align-items:center;justify-content:space-between;background:var(--card);border:1px solid var(--border);border-radius:10px;padding:12px 16px;flex-wrap:wrap;gap:8px">
+      <div>
+        <strong>${a.name}</strong>
+        <span class="badge ${a.role==='main_admin'?'b-gold':a.role==='admin'?'b-g':'b-gr'}" style="margin-left:8px">
+          ${a.role==='main_admin'?'⭐ মেইন অ্যাডমিন':a.role==='admin'?'🛡️ অ্যাডমিন':'📋 মডারেটর'}
+        </span><br>
+        <span style="font-size:12px;color:var(--muted)">${a.email}</span>
+      </div>
+      ${IS_MAIN_ADMIN&&a.role!=='main_admin'?`
+      <div style="display:flex;gap:6px;flex-wrap:wrap">
+        ${a.role==='moderator'?`<button class="btn btn-success btn-xs" onclick="changeRole('${a.uid}','admin')">⬆️ অ্যাডমিন করুন</button>`:''}
+        ${a.role==='admin'?`<button class="btn btn-ghost btn-xs" onclick="changeRole('${a.uid}','moderator')">⬇️ মডারেটর করুন</button>`:''}
+        <button class="btn btn-danger btn-xs" onclick="removeAdmin('${a.uid}')">🗑️ সরিয়ে দিন</button>
+      </div>`:''}
+    </div>`).join('')}</div>`;
+}
+
+// ═══════════ জরুরি সেবা ═══════════
+const EMICONS={'পুলিশ':'🚔','অ্যাম্বুলেন্স':'🚑','হাসপাতাল':'🏥','ফায়ার সার্ভিস':'🚒','ব্লাড ব্যাংক':'🩸','ক্লিনিক':'🏨','বিদ্যুৎ':'⚡','গ্যাস':'🔥','অন্যান্য':'📞'};
+const EMCOLORS={'পুলিশ':'#F44336','অ্যাম্বুলেন্স':'#1565C0','হাসপাতাল':'#2E7D32','ফায়ার সার্ভিস':'#FF6F00','ব্লাড ব্যাংক':'#B71C1C','ক্লিনিক':'#6A1B9A','বিদ্যুৎ':'#F9A825','গ্যাস':'#BF360C','অন্যান্য':'#888'};
+const getEM=()=>JSON.parse(localStorage.getItem('rs_emergency')||'[]');
+const saveEM=d=>localStorage.setItem('rs_emergency',JSON.stringify(d));
+
+function switchEmTab(tab){
+  document.getElementById('emNatGrid').style.display=tab==='national'?'grid':'none';
+  document.getElementById('emLocGrid').style.display=tab==='local'?'grid':'none';
+  document.getElementById('emTabNat').className='btn btn-sm '+(tab==='national'?'btn-red':'btn-ghost');
+  document.getElementById('emTabLoc').className='btn btn-sm '+(tab==='local'?'btn-red':'btn-ghost');
+}
+async function fetchEmergency(){
+  if(typeof USE_FIREBASE!=='undefined'&&USE_FIREBASE&&typeof fbDB!=='undefined'){
+    try{const snap=await fbDB.collection('emergency').get();return snap.docs.map(d=>({id:d.id,...d.data()}));}catch(e){}
+  }
+  return getEM();
+}
+async function saveEmEntry(){
+  const editId=document.getElementById('emEditId').value;
+  const name=document.getElementById('emName').value.trim();
+  const phone=document.getElementById('emPhone').value.trim();
+  const err=document.getElementById('emErr');const ok=document.getElementById('emOk');
+  err.style.display='none';ok.style.display='none';
+  if(!name||!phone){err.textContent='নাম ও ফোন নম্বর দিন';err.style.display='block';return;}
+  const data={category:document.getElementById('emCat').value,name,phone,
+    level:document.getElementById('emLevel').value,
+    district:document.getElementById('emDist').value,
+    address:document.getElementById('emAddr').value.trim()};
+  if(editId){
+    if(typeof USE_FIREBASE!=='undefined'&&USE_FIREBASE&&typeof fbDB!=='undefined'){
+      try{await fbDB.collection('emergency').doc(editId).update(data);}catch(e){
+        const em=getEM();const i=em.findIndex(x=>x.id===editId);if(i>=0){em[i]={...em[i],...data};saveEM(em);}
+      }
+    } else {const em=getEM();const i=em.findIndex(x=>x.id===editId);if(i>=0){em[i]={...em[i],...data};saveEM(em);}}
+    ok.textContent='নম্বর সংশোধন হয়েছে ✅';ok.style.display='block';
+  } else {
+    const entry={id:'em'+Date.now(),...data,created:Date.now()};
+    if(typeof USE_FIREBASE!=='undefined'&&USE_FIREBASE&&typeof fbDB!=='undefined'){
+      try{await fbDB.collection('emergency').doc(entry.id).set(entry);}
+      catch(e){const em=getEM();em.push(entry);saveEM(em);}
+    } else {const em=getEM();em.push(entry);saveEM(em);}
+    ok.textContent='নম্বর যোগ হয়েছে ✅';ok.style.display='block';
+  }
+  cancelEmEdit();renderEmergencyAdmin();renderEmergencyPage();
+}
+function cancelEmEdit(){
+  document.getElementById('emEditId').value='';
+  document.getElementById('emName').value='';
+  document.getElementById('emPhone').value='';
+  document.getElementById('emAddr').value='';
+  document.getElementById('emSaveBtn').textContent='🚨 নম্বর যোগ করুন';
+  document.getElementById('emCancelBtn').style.display='none';
+}
+async function editEmEntry(id){
+  const em=await fetchEmergency();const e=em.find(x=>x.id===id);if(!e)return;
+  document.getElementById('emEditId').value=id;
+  document.getElementById('emLevel').value=e.level||'local';
+  document.getElementById('emCat').value=e.category;
+  document.getElementById('emName').value=e.name;
+  document.getElementById('emPhone').value=e.phone;
+  document.getElementById('emDist').value=e.district||'';
+  document.getElementById('emAddr').value=e.address||'';
+  document.getElementById('emSaveBtn').textContent='✅ সংশোধন সংরক্ষণ করুন';
+  document.getElementById('emCancelBtn').style.display='inline-flex';
+  document.getElementById('emErr').style.display='none';
+  document.getElementById('emOk').style.display='none';
+}
+async function renderEmergencyPage(){
+  const natEl=document.getElementById('emNatGrid');const locEl=document.getElementById('emLocGrid');
+  if(!natEl||!locEl)return;
+  const em=await fetchEmergency();
+  const nat=em.filter(e=>e.level==='national');
+  const loc=em.filter(e=>e.level==='local'||!e.level);
+  const card=e=>`<div class="dcard" style="border-left:4px solid ${EMCOLORS[e.category]||'#888'}">
+    <div style="font-size:30px;margin-bottom:8px">${EMICONS[e.category]||'📞'}</div>
+    <div class="dname">${e.name}</div>
+    <div class="dinfo"><span class="ph">📞 ${e.phone}</span>
+      <span>${e.district?'📍 '+e.district:'📍 সারা বাংলাদেশ'}</span>
+      ${e.address?`<span>🏠 ${e.address}</span>`:''}
+    </div>
+    <div class="dacts"><a href="tel:${e.phone}" class="btn btn-red btn-sm" style="text-decoration:none">📞 কল করুন</a></div>
+  </div>`;
+  natEl.innerHTML=nat.length?nat.map(card).join(''):'<div class="empty" style="grid-column:1/-1"><div class="ei">🏛️</div><p>জাতীয় হটলাইন এখনো যোগ করা হয়নি</p></div>';
+  locEl.innerHTML=loc.length?loc.map(card).join(''):'<div class="empty" style="grid-column:1/-1"><div class="ei">📍</div><p>স্থানীয় নম্বর এখনো যোগ করা হয়নি</p></div>';
+}
+async function renderEmergencyAdmin(){
+  const el=document.getElementById('emAdminList');if(!el)return;
+  const em=await fetchEmergency();
+  if(!em.length){el.innerHTML='<p style="color:var(--muted);font-size:14px;padding:10px">কোনো নম্বর যোগ হয়নি</p>';return;}
+  el.innerHTML=em.map(e=>`<div style="display:flex;align-items:center;justify-content:space-between;background:var(--card);border:1px solid var(--border);border-radius:10px;padding:12px 16px;margin-bottom:10px;flex-wrap:wrap;gap:8px">
+    <div><span>${EMICONS[e.category]||'📞'}</span><strong style="margin-left:6px">${e.name}</strong>
+      <span class="badge b-r" style="margin-left:6px">📞 ${e.phone}</span>
+      <span class="badge ${e.level==='national'?'b-gold':'b-gr'}" style="margin-left:4px">${e.level==='national'?'🏛️ জাতীয়':'📍 স্থানীয়'}</span>
+      ${e.district?`<span style="font-size:11px;color:var(--muted);margin-left:4px">📍 ${e.district}</span>`:''}
+    </div>
+    <div style="display:flex;gap:6px">
+      <button class="btn btn-ghost btn-xs" onclick="editEmEntry('${e.id}')">✏️ সম্পাদনা</button>
+      <button class="btn btn-danger btn-xs" onclick="delEmergency('${e.id}')">🗑️ মুছুন</button>
+    </div>
+  </div>`).join('');
+}
+async function delEmergency(id){
+  if(!confirm('এই নম্বর মুছে দিতে চান?'))return;
+  if(typeof USE_FIREBASE!=='undefined'&&USE_FIREBASE&&typeof fbDB!=='undefined'){try{await fbDB.collection('emergency').doc(id).delete();}catch(e){}}
+  saveEM(getEM().filter(e=>e.id!==id));
+  renderEmergencyAdmin();renderEmergencyPage();showAl('নম্বর মুছে দেওয়া হয়েছে','ok');
+}
+// backward compat
+async function addEmergency(){await saveEmEntry();}
+function removeAdmin(uid){
+  if(!IS_MAIN_ADMIN)return;
+  if(!confirm('এই অ্যাডমিনকে সরিয়ে দিতে চান?'))return;
+  const users=getUsers();
+  const idx=users.findIndex(u=>u.uid===uid);
+  if(idx>=0){users[idx].role='user';saveUsers(users);}
+  renderAdminList();renderCredList();
+  showAl('অ্যাডমিন অপসারণ হয়েছে','ok');
+}
+function renderCredList(){
+  if(!IS_MAIN_ADMIN){document.getElementById('adminCreds').style.display='none';return;}
+  const admins=getUsers().filter(u=>u.role==='admin'||u.role==='main_admin');
+  document.getElementById('credList').innerHTML=admins.map(a=>`
+    <div class="cred-row"><div>
+      <div class="cred-label">${a.name} (${a.role==='main_admin'?'মেইন অ্যাডমিন':'অ্যাডমিন'})</div>
+      <div class="cred-val">📧 ${a.email} &nbsp;|&nbsp; 🔐 ${a.password}</div>
+    </div></div>`).join('');
+}
+
+// REVIEW MGMT
+function renderRevMgmt(){
+  const el=document.getElementById('revMgmtList');
+  const reviews=getReviews();
+  if(!reviews.length){el.innerHTML='<p style="color:var(--muted);font-size:14px">কোনো রিভিউ নেই</p>';return;}
+  el.innerHTML=reviews.map(r=>`
+    <div style="background:var(--card);border:1px solid var(--border);border-radius:12px;padding:16px;margin-bottom:12px">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:8px">
+        <div>
+          <strong>${r.name}</strong> <span style="font-size:12px;color:var(--muted)">${r.location||''} • ${r.date||''}</span>
+          <span class="badge ${r.approved?'b-g':'b-gold'}" style="margin-left:8px">${r.approved?'প্রকাশিত':'অপেক্ষমাণ'}</span>
+        </div>
+        <div style="display:flex;gap:6px">
+          ${!r.approved?`<button class="btn btn-success btn-xs" onclick="approveRev('${r.id}')">✅ অনুমোদন</button>`:''}
+          <button class="btn btn-danger btn-xs" onclick="delRev('${r.id}')">🗑️</button>
+        </div>
+      </div>
+      <p style="font-size:13px;color:rgba(255,255,255,.75);margin-top:8px">${r.text}</p>
+    </div>`).join('');
+}
+function approveRev(id){const r=getReviews();const i=r.findIndex(x=>x.id===id);if(i>=0)r[i].approved=true;saveReviews(r);renderRevMgmt();renderReviews();showAl('রিভিউ অনুমোদন হয়েছে ✅','ok');}
+function delRev(id){saveReviews(getReviews().filter(x=>x.id!==id));renderRevMgmt();renderReviews();showAl('রিভিউ মুছে দেওয়া হয়েছে','ok');}
+
+// EDIT MODAL
+function openEdit(id){
+  const d=getDonors().find(x=>x.id===id);
+  if(!d)return;
+  editingId=id;
+  document.getElementById('eN').value=d.name;
+  document.getElementById('eB').value=d.blood;
+  document.getElementById('eP').value=d.phone;
+  document.getElementById('eDi').value=d.district;
+  document.getElementById('eAr').value=d.area||'';
+  document.getElementById('eSt').value=d.status;
+  document.getElementById('eVis').checked=d.visible;
+  document.getElementById('editModal').style.display='flex';
+}
+async function openEdit(id){
+  const donors=await fetchDonors();
+  const d=donors.find(x=>x.id===id);
+  if(!d)return;
+  editingId=id;
+  document.getElementById('eN').value=d.name;
+  document.getElementById('eB').value=d.blood;
+  document.getElementById('eP').value=d.phone;
+  document.getElementById('eDi').value=d.district;
+  document.getElementById('eAr').value=d.area||'';
+  document.getElementById('eSt').value=d.status;
+  document.getElementById('eVis').checked=d.visible;
+  document.getElementById('editModal').style.display='flex';
+}
+async function saveEdit(){
+  if(!editingId)return;
+  const fields={
+    name:document.getElementById('eN').value,
+    blood:document.getElementById('eB').value,
+    phone:document.getElementById('eP').value,
+    district:document.getElementById('eDi').value,
+    area:document.getElementById('eAr').value,
+    status:document.getElementById('eSt').value,
+    visible:document.getElementById('eVis').checked
+  };
+  await updateDonorField(editingId,fields);
+  closeModal('editModal');loadAdminDonors();loadHomeDonors();
+  showAl('তথ্য সম্পাদনা সফল ✅','ok');
+}
+function closeModal(id){document.getElementById(id).style.display='none';editingId=null;}
+
+// ═══════════════════════════════════════
+//  CHANGE PASSWORD
+// ═══════════════════════════════════════
+async function changePassword(){
+  const oldP=v('cpOld'), newP=v('cpNew'), conf=v('cpConf');
+  const err=document.getElementById('cpErr'), ok=document.getElementById('cpOk');
+  err.style.display='none'; ok.style.display='none';
+  if(!oldP||!newP||!conf){showMsg(err,'সব ঘর পূরণ করুন');return;}
+  if(newP.length<6){showMsg(err,'নতুন পাসওয়ার্ড কমপক্ষে ৬ অক্ষর হতে হবে');return;}
+  if(newP!==conf){showMsg(err,'নতুন পাসওয়ার্ড দুটি মিলছে না');return;}
+
+  if(USE_FIREBASE){
+    try{
+      const user=fbAuth.currentUser;
+      // re-authenticate
+      const cred=firebase.auth.EmailAuthProvider.credential(user.email,oldP);
+      await user.reauthenticateWithCredential(cred);
+      await user.updatePassword(newP);
+      // also update in firestore
+      await fbDB.collection('users').doc(CUR.uid).update({password:newP});
+      document.getElementById('cpOld').value='';
+      document.getElementById('cpNew').value='';
+      document.getElementById('cpConf').value='';
+      showMsg(ok,'পাসওয়ার্ড সফলভাবে পরিবর্তন হয়েছে! ✅');
+      showAl('পাসওয়ার্ড আপডেট হয়েছে 🔑','ok');
+    }catch(e){
+      showMsg(err,'বর্তমান পাসওয়ার্ড ভুল বা সমস্যা হয়েছে');
+    }
+    return;
+  }
+
+  const users=getUsers();
+  const idx=users.findIndex(u=>u.uid===CUR.uid);
+  if(idx<0){showMsg(err,'ব্যবহারকারী পাওয়া যায়নি');return;}
+  if(users[idx].password!==oldP){showMsg(err,'বর্তমান পাসওয়ার্ড ভুল');return;}
+  users[idx].password=newP;
+  saveUsers(users);
+  CUR=users[idx];
+  S.s(K.CUR,{uid:CUR.uid});
+  document.getElementById('cpOld').value='';
+  document.getElementById('cpNew').value='';
+  document.getElementById('cpConf').value='';
+  showMsg(ok,'পাসওয়ার্ড সফলভাবে পরিবর্তন হয়েছে! ✅');
+  renderCredList();
+  showAl('পাসওয়ার্ড আপডেট হয়েছে 🔑','ok');
+}
+
+let ratingDonorId=null;
+async function openRateModal(id){
+  const donors=await fetchDonors();
+  const d=donors.find(x=>x.id===id);
+  if(!d)return;
+  ratingDonorId=id;
+  document.getElementById('rateDonorName').textContent='🩸 '+d.name+' ('+d.blood+') — '+d.district;
+  document.getElementById('rateVal').value='5';
+  document.getElementById('rateModal').style.display='flex';
+}
+async function submitRating(){
+  if(!ratingDonorId)return;
+  const val=parseInt(document.getElementById('rateVal').value);
+  if(USE_FIREBASE){
+    try{
+      const doc=await fbDB.collection('donors').doc(ratingDonorId).get();
+      const existing=doc.data()?.ratings||[];
+      existing.push(val);
+      await fbDB.collection('donors').doc(ratingDonorId).update({ratings:existing});
+    }catch(e){console.log(e);}
+  } else {
+    const donors=getDonors();
+    const idx=donors.findIndex(d=>d.id===ratingDonorId);
+    if(idx>=0){
+      if(!donors[idx].ratings)donors[idx].ratings=[];
+      donors[idx].ratings.push(val);
+      saveDonors(donors);
+    }
+  }
+  closeModal('rateModal');
+  loadHomeDonors();
+  showAl('রেটিং দেওয়ার জন্য ধন্যবাদ! ⭐','ok');
+  ratingDonorId=null;
+}
+
+function showMsg(el,msg){el.textContent=msg;el.style.display='block';}
+function showAl(msg,type='ok'){
+  const box=document.getElementById('alertBox');
+  const d=document.createElement('div');
+  d.className=`al al-${type}`;d.textContent=msg;box.appendChild(d);
+  setTimeout(()=>d.remove(),3500);
+}
+
+// ═══════════════════════════════════════
+//  WINDOW LOAD — Firebase auth check
+// ═══════════════════════════════════════
+window.onload=()=>{
+  initFirebase();
+  initData();
+  fillDistricts();
+  setTimeout(()=>{
+    document.getElementById('splash').classList.remove('on');
+    if(USE_FIREBASE){
+      fbAuth.onAuthStateChanged(async user=>{
+        if(user){
+          try{
+            const doc=await fbDB.collection('users').doc(user.uid).get();
+            const data=doc.data()||{};
+            CUR={uid:user.uid,email:user.email,name:data.name||user.displayName,...data};
+            IS_ADMIN=['admin','main_admin','moderator'].includes(data.role);
+            IS_MAIN_ADMIN=data.role==='main_admin';
+            loadMain();
+          }catch(e){showAuth();}
+        } else { showAuth(); }
+      });
+    } else {
+      const saved=S.g(K.CUR);
+      if(saved){
+        const users=getUsers();
+        const u=users.find(x=>x.uid===saved.uid);
+        if(u){CUR=u;IS_ADMIN=['admin','main_admin','moderator'].includes(u.role);IS_MAIN_ADMIN=u.role==='main_admin';loadMain();}
+        else showAuth();
+      } else showAuth();
+    }
+  },2500);
+};
+</script>
+</body>
+</html>
